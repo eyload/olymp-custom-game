@@ -1,0 +1,2184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OLYMP — Editorial Liquid Glass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: #08131F;
+  --surface: #16314A;
+  --ink: #E8EFF3;
+  --muted: #A9BDC9;
+  --line: rgba(232, 239, 243, 0.12);
+  --violet: #9FC0E3;
+  --ice: #8CD3FF;
+  --glow: 95, 127, 152;
+  --spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: Manrope, system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+/* Moody ambient aura behind sections for Liquid Glass refraction */
+.aura-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px circle at 72% 16%, rgba(var(--glow), 0.16), transparent 60%),
+    radial-gradient(560px circle at 24% 48%, rgba(159, 192, 227, 0.14), transparent 60%),
+    radial-gradient(620px circle at 76% 82%, rgba(46, 79, 107, 0.28), transparent 60%);
+  transition: background 0.8s ease;
+}
+
+/* === LIQUID GLASS SYSTEM === */
+.lg-glass {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(169, 189, 201, 0.05) 45%,
+    rgba(8, 19, 31, 0.58) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+  backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.54),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.62),
+    inset 0 0 24px rgba(159, 192, 227, 0.10),
+    0 20px 48px -18px rgba(0, 0, 0, 0.75);
+}
+.lg-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(159, 192, 227, 0.38) 24%,
+    rgba(255, 255, 255, 0.06) 52%,
+    rgba(169, 189, 201, 0.42) 84%,
+    rgba(255, 255, 255, 0.58) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.lg-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx, 22%) var(--my, 15%),
+    rgba(255, 255, 255, 0.22),
+    rgba(159, 192, 227, 0.10) 38%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.lg-pill {
+  position: relative;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(22, 49, 74, 0.48));
+  -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.06);
+  backdrop-filter: blur(14px) saturate(180%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 12px 32px -12px rgba(0, 0, 0, 0.7);
+}
+.lg-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.72), rgba(159, 192, 227, 0.30) 40%, rgba(255, 255, 255, 0.14));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* === TOP BAR === */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 15px Unbounded, sans-serif;
+  letter-spacing: 0.12em;
+}
+.logo-sq {
+  width: 9px;
+  height: 9px;
+  background: var(--violet);
+  box-shadow: 0 0 14px var(--violet);
+}
+
+.nav-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+}
+.nav-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.26), rgba(159, 192, 227, 0.16));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68), 0 6px 18px -6px rgba(95, 127, 152, 0.7);
+  transition: transform 0.42s var(--spring), width 0.42s var(--spring);
+  pointer-events: none;
+}
+.nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+}
+.nav button {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+.nav button:hover, .nav button.on { color: #FFFFFF; }
+
+.ava {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  transition: transform 0.25s var(--spring);
+}
+.ava:hover { transform: scale(1.06); }
+
+/* === EDITORIAL TIMELINE BANDS === */
+.page {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 0 28px 72px;
+}
+.band {
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  border-top: 1px solid var(--line);
+  padding: 40px 0 48px;
+  contain: layout style;
+}
+.band.in-view .rail-sq {
+  background: var(--ice);
+  box-shadow: 0 0 22px rgba(140, 211, 255, 0.95);
+  transform: scale(1.18);
+}
+.rail-sq { transition: transform 0.35s var(--spring), background 0.35s ease, box-shadow 0.35s ease; }
+.rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rail-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.rail-sq {
+  width: 11px;
+  height: 11px;
+  margin-top: 10px;
+  background: #FFFFFF;
+  box-shadow: 0 0 16px rgba(159, 192, 227, 0.85);
+}
+.rail-line {
+  flex: 1;
+  width: 1px;
+  margin-top: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05));
+}
+
+.band-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: center;
+}
+.band-body.flip .art-col { order: -1; }
+
+/* Micro editorial corner labels */
+.meta-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 360px;
+}
+.micro-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.micro-top span::after {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+  margin-top: 8px;
+}
+
+/* Two-tone editorial title (solid white + indented hollow stroke) */
+.ed-title {
+  margin: 26px 0 18px;
+  font: 800 clamp(38px, 4.4vw, 62px)/0.96 Unbounded, Manrope, sans-serif;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.ed-title .solid {
+  display: block;
+  color: #FFFFFF;
+}
+.ed-title .hollow {
+  display: block;
+  padding-left: clamp(18px, 3.2vw, 48px);
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(159, 192, 227, 0.65);
+  text-shadow: 0 0 36px rgba(95, 127, 152, 0.35);
+}
+
+.ed-copy {
+  margin: 0 0 24px;
+  max-width: 390px;
+  font-size: 13px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: #A9BDC9;
+  text-transform: uppercase;
+}
+
+.ed-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 22px;
+  border-radius: 6px;
+  background: rgba(232, 239, 243, 0.95);
+  color: #08131F;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 12px 32px -8px rgba(95, 127, 152, 0.75);
+  transition: transform 0.25s var(--spring);
+}
+.btn-solid:hover { transform: translateY(-2px); }
+
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  transition: transform 0.25s var(--spring);
+}
+.btn-glass:hover { transform: translateY(-2px); }
+
+/* Tall Liquid Glass Editorial Art Frame */
+.art-col {
+  position: relative;
+}
+.art-frame {
+  position: relative;
+  border-radius: 22px;
+  padding: 8px;
+  overflow: hidden;
+}
+.art-inner {
+  position: relative;
+  height: 450px;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #102438;
+}
+.art-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.92) contrast(1.06);
+  transition: opacity 0.35s var(--ease), transform 0.7s var(--ease);
+}
+.art-inner.switching img {
+  opacity: 0.15;
+  transform: scale(1.04);
+}
+.art-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 19, 31, 0.12) 0%, transparent 45%, rgba(8, 19, 31, 0.76) 100%),
+    radial-gradient(circle at 70% 25%, rgba(var(--glow), 0.26), transparent 62%);
+  pointer-events: none;
+}
+
+/* Floating Liquid Glass badges inside art frames */
+.art-chip {
+  position: absolute;
+  z-index: 3;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+}
+.art-chip-tl { top: 14px; left: 14px; }
+.art-chip-br { bottom: 14px; right: 14px; }
+.art-caption {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  bottom: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.45;
+}
+.script-accent {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 3;
+  font: italic 600 28px/0.95 'Cormorant Garamond', Georgia, serif;
+  color: rgba(255, 255, 255, 0.85);
+  text-align: right;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+/* Hero Switcher Strip inside Section 04 */
+.hero-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.hero-pick {
+  position: relative;
+  border-radius: 14px;
+  padding: 8px;
+  text-align: left;
+  transition: transform 0.25s var(--spring), border-color 0.25s ease;
+}
+.hero-pick:hover { transform: translateY(-2px); }
+.hero-pick img {
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+.hero-pick span {
+  display: block;
+  margin-top: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.hero-pick[aria-pressed="true"] {
+  box-shadow:
+    inset 0 1.5px 0 #FFFFFF,
+    0 0 0 1.5px var(--violet),
+    0 12px 28px -8px rgba(159, 192, 227, 0.75);
+}
+
+/* === MODAL OVERLAYS === */
+.panel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 18px;
+  background: rgba(5, 13, 22, 0.66);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease);
+}
+.panel-backdrop.open { opacity: 1; pointer-events: auto; }
+.panel-card {
+  width: min(860px, 100%);
+  max-height: calc(100svh - 72px);
+  overflow-y: auto;
+  border-radius: 26px;
+  padding: 28px;
+  color: #FFFFFF;
+  transform: translateY(16px) scale(0.98);
+  transition: transform 0.35s var(--spring);
+}
+.panel-backdrop.open .panel-card { transform: translateY(0) scale(1); }
+.panel-card > * { position: relative; z-index: 1; }
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.panel-title {
+  margin: 0;
+  font: 800 22px/1.1 Unbounded, sans-serif;
+  text-transform: uppercase;
+}
+.panel-sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+}
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+.mini-card {
+  padding: 18px;
+  border-radius: 18px;
+}
+.mini-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+.mini-card p { margin: 0; font-size: 12.5px; color: #A9BDC9; line-height: 1.5; }
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(159, 192, 227, 0.16);
+  color: #9FC0E3;
+}
+.action-sm {
+  margin-top: 14px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #08131F;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.action-sm.joined {
+  background: rgba(132, 225, 188, 0.22);
+  color: #84E1BC;
+}
+.lb-list { display: flex; flex-direction: column; gap: 8px; }
+.lb-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 13.5px;
+}
+.lb-row.me {
+  background: rgba(159, 192, 227, 0.16);
+  border: 1px solid rgba(159, 192, 227, 0.48);
+}
+
+.toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  z-index: 60;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.35s var(--spring);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* === MOBILE + BOTTOM FLOATING NAV === */
+@media (max-width: 860px) {
+  .band { grid-template-columns: 36px 1fr; padding: 28px 0 36px; }
+  .band-body { grid-template-columns: 1fr; gap: 24px; }
+  .band-body.flip .art-col { order: 0; }
+  .meta-col { min-height: auto; }
+  .art-inner { height: 350px; }
+}
+@media (max-width: 760px) {
+  .top { padding: 14px 16px; }
+  .page { padding: 0 16px calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .nav-wrap {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 35;
+    padding: 4px;
+    justify-content: center;
+  }
+  .nav { width: 100%; justify-content: space-between; gap: 0; }
+  .nav button { flex: 1; padding: 9px 4px; font-size: 10.5px; text-align: center; }
+  .ed-title { font-size: 36px; }
+  .hero-strip { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .panel-backdrop { padding: 18px 12px calc(86px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* === ACHIEVEMENTS === */
+.ach-sum { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.ach-sum-num { font-family: Unbounded, Manrope, sans-serif; font-weight: 800; font-size: 26px; color: #FFFFFF; white-space: nowrap; }
+.ach-sum-num small { font-size: 13px; color: var(--muted); font-weight: 700; }
+.ach-bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.ach-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--violet), var(--ice)); transition: width 0.6s var(--ease); }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.ach-card { position: relative; padding: 14px; border-radius: 16px; background: rgba(8,19,31,0.55); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 8px; }
+.ach-card.done { border-color: rgba(140,211,255,0.55); box-shadow: 0 0 0 1px rgba(140,211,255,0.25), 0 10px 26px -14px rgba(140,211,255,0.6); }
+.ach-card.rare-epic.done { border-color: rgba(192,132,252,0.7); box-shadow: 0 0 0 1px rgba(192,132,252,0.3), 0 10px 26px -14px rgba(192,132,252,0.7); }
+.ach-card.rare-legend.done { border-color: rgba(255,210,125,0.8); box-shadow: 0 0 0 1px rgba(255,210,125,0.35), 0 10px 26px -14px rgba(255,210,125,0.7); }
+.ach-top { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+.ach-ico { font-size: 30px; line-height: 1; filter: grayscale(1); opacity: 0.5; }
+.ach-card.done .ach-ico { filter: none; opacity: 1; }
+.ach-title { font-weight: 800; font-size: 13.5px; color: #FFFFFF; }
+.ach-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.ach-prog { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.ach-prog > i { display: block; height: 100%; background: var(--violet); border-radius: 999px; }
+.ach-card.done .ach-prog > i { background: var(--ice); }
+.ach-num { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
+/* === ADAPTED SERVER UI COMPONENTS === */
+.modal-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.m-tab {
+  padding: 8px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.2s ease;
+}
+.m-tab.on, .m-tab:hover { color: #FFFFFF; background: rgba(159,192,227,0.22); border-color: rgba(159,192,227,0.45); }
+.field-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.inp, .sel, .txt {
+  flex: 1; min-width: 120px; padding: 10px 13px; border-radius: 10px;
+  background: rgba(8,19,31,0.72); border: 1px solid rgba(159,192,227,0.28);
+  color: #FFFFFF; font: 500 13px Manrope, sans-serif; outline: none;
+}
+.inp:focus, .sel:focus, .txt:focus { border-color: var(--violet); }
+.txt { width: 100%; min-height: 76px; resize: vertical; }
+.teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.team-box { padding: 14px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+.team-head { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--violet); text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; }
+.slot-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 10px; margin-bottom: 6px;
+  background: rgba(8,19,31,0.55); font-size: 12.5px;
+}
+.slot-role { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); min-width: 56px; }
+.role-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.role-chip {
+  padding: 7px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: var(--muted);
+}
+.role-chip.on { background: rgba(159,192,227,0.25); border-color: var(--violet); color: #FFFFFF; }
+.ai-ans {
+  margin-top: 14px; padding: 16px; border-radius: 16px;
+  background: rgba(8,19,31,0.68); border: 1px solid rgba(159,192,227,0.25);
+  font-size: 13.5px; line-height: 1.6; color: var(--ink); white-space: pre-wrap;
+}
+.tier-badge {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
+  font-size: 11px; font-weight: 800; background: rgba(159,192,227,0.2); color: #FFFFFF;
+}
+.tier-S { background: rgba(255, 196, 87, 0.25); color: #FFD27D; }
+.tier-A { background: rgba(159, 192, 227, 0.28); color: #CBE8FF; }
+.badge-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.07); font-size: 11.5px; font-weight: 600;
+}
+.btn-ghost-sm {
+  padding: 8px 13px; border-radius: 8px; font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+  background: rgba(255,255,255,0.08); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.14);
+}
+.btn-ghost-sm:hover { background: rgba(255,255,255,0.16); }
+.btn-danger-sm { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.35); }
+.mode-pill { font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+@media (max-width: 680px) {
+  .teams-grid { grid-template-columns: 1fr; }
+}
+
+
+/* === COSMETICS, 1V1 DUEL & TOURNAMENT BRACKET === */
+.ava-wrap { position: relative; width: 42px; height: 42px; display: grid; place-items: center; flex-shrink: 0; }
+.ava-wrap.lg-ava { width: 96px; height: 96px; }
+.ava-core { width: 28px; height: 28px; border-radius: 50%; background: #16314A; display: grid; place-items: center; font-weight: 800; font-size: 11px; color: #FFF; }
+.ava-wrap.lg-ava .ava-core { width: 64px; height: 64px; font-size: 22px; }
+.ava-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 2; }
+.ava-frame.set { inset: -25%; width: 150%; height: 150%; }
+.slot-row[class*="gusion"], .cos-prev div[class*="gusion"] { background: url(/img/nameplates/gusion-k.webp) center/cover no-repeat !important; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+.slot-row[class*="obsidia"], .cos-prev div[class*="obsidia"] { background: url(/img/nameplates/obsidia.webp) center/cover no-repeat !important; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+.slot-row[class*="selena"], .cos-prev div[class*="selena"] { background: url(/img/nameplates/selena-cyber.webp) center/cover no-repeat !important; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+.slot-row[class*="kagura"], .cos-prev div[class*="kagura"] { background: url(/img/nameplates/kagura-dark.webp) center/cover no-repeat !important; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+.slot-row[class*="floryn"], .cos-prev div[class*="floryn"] { background: url(/img/nameplates/floryn-witch.webp) center/cover no-repeat !important; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+.slot-row[class*="lancelot"], .cos-prev div[class*="lancelot"] { background: url(/img/nameplates/lancelot-light.webp) center/cover no-repeat !important; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+.slot-row[class*="kitsune"], .cos-prev div[class*="kitsune"] { background: url(/img/nameplates/kitsune.webp) center/cover no-repeat !important; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+
+@keyframes shimmerFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes shimmerSlide { 0% { transform: translateX(-100%) skewX(-18deg); } 100% { transform: translateX(220%) skewX(-18deg); } }
+.nick-default { color: #E8EFF3; }
+.nick-ice { background: linear-gradient(90deg,#FFF,#9FC0E3,#E0F2FE,#FFF); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmerFlow 4s linear infinite; }
+.nick-emerald { color: #84E1BC; }
+.nick-amethyst { background: linear-gradient(90deg,#F472B6,#C084FC,#38BDF8,#F472B6); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmerFlow 3.5s linear infinite; }
+.nick-gold { background: linear-gradient(90deg,#FFF7CC,#FFD27D,#F59E0B,#FFF7CC); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmerFlow 3.2s linear infinite; }
+.np-arctic { background: rgba(8,19,31,0.58); }
+.np-star { position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(12,26,48,0.92), rgba(37,99,235,0.42), rgba(168,85,247,0.45)); }
+.np-crimson { position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(20,16,30,0.92), rgba(153,27,27,0.52)); }
+.np-glitter { position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(16,38,60,0.92), rgba(190,92,24,0.55), rgba(255,190,92,0.42)); }
+.np-glitter::before, .np-star::before { content: ""; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); animation: shimmerSlide 3.2s infinite; pointer-events: none; }
+.cos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cos-card { position: relative; padding: 12px; border-radius: 16px; text-align: left; background: rgba(8,19,31,0.55); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 6px; }
+.cos-card.on { border-color: var(--ice); box-shadow: 0 0 0 1px var(--ice); }
+.cos-card.locked { opacity: 0.65; }
+.cos-prev { height: 76px; border-radius: 10px; background: rgba(8,19,31,0.8); display: grid; place-items: center; position: relative; overflow: hidden; }
+.duel-box { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin: 14px 0; }
+.duel-vs { font: 800 22px Unbounded, sans-serif; color: var(--ice); text-align: center; }
+.cup-hero { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, rgba(255,210,125,0.14), rgba(159,192,227,0.08)); border: 1px solid rgba(255,210,125,0.3); margin-bottom: 14px; }
+.cup-icon { font-size: 38px; filter: drop-shadow(0 0 16px rgba(255,210,125,0.65)); }
+.bracket-wrap { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; margin-top: 12px; }
+.br-round { min-width: 215px; display: flex; flex-direction: column; gap: 10px; }
+.br-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ice); }
+.br-match { padding: 10px; border-radius: 14px; background: rgba(8,19,31,0.65); border: 1px solid rgba(159,192,227,0.22); display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.br-player { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.04); }
+.br-player.win { background: rgba(132,225,188,0.18); color: #84E1BC; font-weight: 800; }
+@media (max-width: 680px) { .duel-box { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+
+<div id="intro" style="position:fixed;inset:0;z-index:99999;background:#08131F;transition:opacity .35s ease">
+  <iframe id="introFrame" style="width:100%;height:100%;border:0" allow="autoplay"></iframe>
+  <button id="introSkip" type="button" style="position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2;background:rgba(12,24,38,.76);color:#E8EFF3;border:1px solid rgba(159,192,227,.38);border-radius:999px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font:700 12px Manrope,Arial,sans-serif;letter-spacing:.3px;padding:10px 16px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)">Пропустить ↗</button>
+</div>
+<script>
+(function(){
+  var INTRO_HTML = "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>OLYMP \u2014 15s Kinetic Intro<\/title>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@500;700;800&family=Unbounded:wght@600;700;800&display=swap\">\n<style>\n:root {\n  --k: #08131F;\n  --n: #16314A;\n  --m: #2E4F6B;\n  --s: #5F7F98;\n  --f: #A9BDC9;\n  --i: #E8EFF3;\n  --ice: #9FC0E3;\n  --spring: cubic-bezier(0.22, 1.32, 0.36, 1);\n  --ease: cubic-bezier(0.22, 1, 0.36, 1);\n  color-scheme: dark;\n  box-sizing: border-box;\n}\n*, *::before, *::after { box-sizing: inherit; }\nhtml, body {\n  margin: 0;\n  width: 100%;\n  height: 100%;\n  background: var(--k);\n  color: var(--i);\n  font-family: Manrope, system-ui, sans-serif;\n  overflow: hidden;\n  -webkit-font-smoothing: antialiased;\n}\nbutton {\n  font: inherit;\n  color: inherit;\n  background: none;\n  border: 0;\n  cursor: pointer;\n  padding: 0;\n}\n\n/* === CAMERA RIG & STAGE === */\n.stage {\n  position: relative;\n  width: 100vw;\n  height: 100svh;\n  display: grid;\n  place-items: center;\n  overflow: hidden;\n  background:\n    radial-gradient(900px circle at 50% 45%, rgba(46, 79, 107, 0.36), transparent 65%),\n    radial-gradient(500px circle at 80% 20%, rgba(159, 192, 227, 0.16), transparent 55%),\n    var(--k);\n}\n.cam-rig {\n  position: absolute;\n  inset: 0;\n  transform-origin: center center;\n  will-change: transform, filter;\n}\n.cam-rig.punch {\n  animation: camPunch 0.32s var(--spring);\n}\n@keyframes camPunch {\n  0% { transform: scale(1.045) translate(-3px, 2px); filter: drop-shadow(-3px 0 0 rgba(159,192,227,0.65)) drop-shadow(3px 0 0 rgba(95,127,152,0.65)); }\n  40% { transform: scale(0.992) translate(2px, -1px); }\n  100% { transform: scale(1) translate(0, 0); filter: none; }\n}\n\n.grid-bg {\n  position: absolute;\n  inset: -40px;\n  background-image:\n    linear-gradient(rgba(159, 192, 227, 0.055) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(159, 192, 227, 0.055) 1px, transparent 1px);\n  background-size: 56px 56px;\n  mask-image: radial-gradient(circle at center, #000 35%, transparent 85%);\n  animation: gridDrift 16s linear infinite;\n  pointer-events: none;\n}\n@keyframes gridDrift {\n  0% { transform: translate(0, 0); }\n  100% { transform: translate(56px, 56px); }\n}\n\n.scanlines {\n  position: absolute;\n  inset: 0;\n  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px);\n  pointer-events: none;\n}\n\n/* Floating HUD particles & crosshairs */\n.fx-layer {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  overflow: hidden;\n}\n.cross {\n  position: absolute;\n  font-family: 'JetBrains Mono', monospace;\n  font-size: 13px;\n  color: rgba(159, 192, 227, 0.32);\n  animation: floatDrift 6s ease-in-out infinite alternate;\n}\n@keyframes floatDrift {\n  0% { transform: translateY(0) rotate(0deg); opacity: 0.25; }\n  100% { transform: translateY(-18px) rotate(90deg); opacity: 0.65; }\n}\n\n/* Flash overlay on scene transitions */\n.flash {\n  position: absolute;\n  inset: 0;\n  background: radial-gradient(circle at center, rgba(159, 192, 227, 0.28), transparent 70%);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 15;\n}\n.flash.pop {\n  animation: flashPop 0.28s ease-out;\n}\n@keyframes flashPop {\n  0% { opacity: 0.9; }\n  100% { opacity: 0; }\n}\n\n\n#fxCanvas {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n  z-index: 1;\n}\n.scan-beam {\n  position: absolute;\n  left: 0; right: 0;\n  height: 3px;\n  background: linear-gradient(90deg, transparent, rgba(159, 192, 227, 0.9), transparent);\n  box-shadow: 0 0 24px rgba(159, 192, 227, 0.9);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 16;\n}\n.scan-beam.sweep {\n  animation: beamDown 0.36s cubic-bezier(0.22, 1, 0.36, 1);\n}\n@keyframes beamDown {\n  0% { top: 0%; opacity: 1; }\n  100% { top: 100%; opacity: 0; }\n}\n.scene {\n  perspective: 900px;\n}\n.scene.active .k-title {\n  animation: title3d 0.55s var(--spring);\n}\n@keyframes title3d {\n  0% { transform: rotateX(22deg) scale(1.08); filter: blur(3px); }\n  100% { transform: rotateX(0deg) scale(1); filter: blur(0); }\n}\n.stage.bass-hit {\n  box-shadow: inset 0 0 110px rgba(159, 192, 227, 0.16);\n}\n\n/* === HUD TELEMETRY === */\n.hud {\n  position: absolute;\n  inset: 20px 26px;\n  pointer-events: none;\n  font-family: 'JetBrains Mono', monospace;\n  font-size: 11px;\n  letter-spacing: 0.1em;\n  color: var(--s);\n  z-index: 20;\n}\n.hud-tl { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 8px; color: var(--f); }\n.rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 10px var(--ice); animation: blink 0.8s infinite; }\n@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }\n.hud-tc { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }\n.hud-tr { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 10px; }\n.timer-ring {\n  position: relative;\n  width: 46px; height: 46px;\n  border-radius: 50%;\n  display: grid; place-items: center;\n  background: rgba(22, 49, 74, 0.55);\n  backdrop-filter: blur(12px);\n  color: var(--i);\n  font-weight: 700;\n  font-size: 11px;\n}\n.timer-ring svg {\n  position: absolute;\n  inset: 0;\n  transform: rotate(-90deg);\n}\n.hud-bl { position: absolute; bottom: 0; left: 0; }\n.hud-br { position: absolute; bottom: 0; right: 0; }\n\n.bracket {\n  position: absolute;\n  width: 20px; height: 20px;\n  border-color: rgba(159, 192, 227, 0.42);\n  border-style: solid;\n  pointer-events: none;\n  z-index: 20;\n}\n.b-tl { top: 44px; left: 26px; border-width: 1.5px 0 0 1.5px; }\n.b-tr { top: 44px; right: 26px; border-width: 1.5px 1.5px 0 0; }\n.b-bl { bottom: 44px; left: 26px; border-width: 0 0 1.5px 1.5px; }\n.b-br { bottom: 44px; right: 26px; border-width: 0 1.5px 1.5px 0; }\n\n/* === LIQUID GLASS === */\n.lg {\n  position: relative;\n  background: linear-gradient(145deg, rgba(232, 239, 243, 0.16), rgba(169, 189, 201, 0.05) 50%, rgba(8, 19, 31, 0.55));\n  -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.1);\n  backdrop-filter: blur(28px) saturate(210%) brightness(1.1);\n  box-shadow:\n    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),\n    inset 0 -1px 0 rgba(8, 19, 31, 0.65),\n    0 24px 54px -16px rgba(0, 0, 0, 0.78);\n}\n.lg::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  padding: 1px;\n  background: linear-gradient(138deg, rgba(255,255,255,0.82), rgba(159,192,227,0.34) 35%, rgba(255,255,255,0.06) 65%, rgba(159,192,227,0.5));\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask-composite: exclude;\n  pointer-events: none;\n}\n\n/* === SCENES & KINETIC TYPOGRAPHY === */\n.scene {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  text-align: center;\n  opacity: 0;\n  transform: scale(0.92) translateY(22px);\n  pointer-events: none;\n  transition: opacity 0.36s var(--ease), transform 0.48s var(--spring);\n}\n.scene.active { opacity: 1; transform: scale(1) translateY(0); }\n.scene.exit { opacity: 0; transform: scale(1.08) translateY(-18px); }\n\n.k-label {\n  font-family: 'JetBrains Mono', monospace;\n  font-size: 12px;\n  letter-spacing: 0.18em;\n  color: var(--ice);\n  text-transform: uppercase;\n  margin-bottom: 14px;\n  opacity: 0;\n  transform: translateY(-8px);\n  transition: opacity 0.3s ease, transform 0.35s var(--spring);\n}\n.scene.active .k-label { opacity: 1; transform: translateY(0); }\n\n.k-title {\n  margin: 0;\n  font: 800 clamp(30px, 5.2vw, 72px)/1.08 Unbounded, Manrope, sans-serif;\n  letter-spacing: -0.03em;\n  text-transform: uppercase;\n}\n.word {\n  display: inline-block;\n  opacity: 0;\n  transform: translateY(24px) scale(0.92);\n  transition: opacity 0.35s ease, transform 0.45s var(--spring);\n}\n.scene.active .word { opacity: 1; transform: translateY(0) scale(1); }\n.scene.active .w1 { transition-delay: 0.04s; }\n.scene.active .w2 { transition-delay: 0.14s; }\n.scene.active .w3 { transition-delay: 0.24s; }\n.scene.active .w4 { transition-delay: 0.34s; }\n\n/* Sweeping highlight box */\n.hl {\n  position: relative;\n  display: inline-block;\n  padding: 4px 18px;\n  border-radius: 14px;\n  color: var(--k);\n  z-index: 1;\n}\n.hl::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: 14px;\n  background: linear-gradient(135deg, var(--ice), #CBE8FF);\n  box-shadow: 0 0 44px rgba(159, 192, 227, 0.65);\n  z-index: -1;\n  clip-path: inset(0 100% 0 0);\n  transition: clip-path 0.48s var(--ease) 0.18s;\n}\n.scene.active .hl::before {\n  clip-path: inset(0 0 0 0);\n}\n.hl-glass { display: inline-block; padding: 6px 20px; border-radius: 16px; }\n\n/* Scene 2: Draft Grid + Scanning Laser */\n.draft-box {\n  position: relative;\n  overflow: hidden;\n  margin-top: 24px;\n  padding: 18px 22px;\n  border-radius: 24px;\n  width: min(680px, 92vw);\n}\n.laser-scan {\n  position: absolute;\n  top: 0; bottom: 0; left: -30%;\n  width: 28%;\n  background: linear-gradient(90deg, transparent, rgba(159, 192, 227, 0.28), transparent);\n  pointer-events: none;\n}\n.scene.active .laser-scan {\n  animation: scanPass 1.6s ease-in-out 0.2s infinite;\n}\n@keyframes scanPass {\n  0% { left: -30%; }\n  100% { left: 115%; }\n}\n.roles-row {\n  display: grid;\n  grid-template-columns: repeat(5, 1fr);\n  gap: 8px;\n  margin-top: 12px;\n}\n.role-pill {\n  padding: 10px 6px;\n  border-radius: 12px;\n  background: rgba(159, 192, 227, 0.12);\n  border: 1px solid rgba(159, 192, 227, 0.28);\n  font-family: 'JetBrains Mono', monospace;\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--i);\n  transform: translateY(14px) scale(0.92);\n  opacity: 0;\n  transition: transform 0.38s var(--spring), opacity 0.3s ease;\n}\n.scene.active .role-pill { transform: translateY(0) scale(1); opacity: 1; }\n.scene.active .role-pill:nth-child(2) { transition-delay: 0.08s; }\n.scene.active .role-pill:nth-child(3) { transition-delay: 0.16s; }\n.scene.active .role-pill:nth-child(4) { transition-delay: 0.24s; }\n.scene.active .role-pill:nth-child(5) { transition-delay: 0.32s; }\n\n/* Scene 3: RP & Equalizer */\n.rp-num {\n  font: 800 clamp(50px, 7.6vw, 104px)/1 Unbounded, sans-serif;\n  color: var(--i);\n  text-shadow: 0 0 55px rgba(159, 192, 227, 0.6);\n  margin: 8px 0;\n}\n.eq-bars {\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  gap: 5px;\n  height: 30px;\n  margin-top: 10px;\n}\n.eq-bars i {\n  width: 5px;\n  border-radius: 3px;\n  background: var(--ice);\n  height: 8px;\n  animation: eqJump 0.65s ease-in-out infinite alternate;\n}\n.eq-bars i:nth-child(2) { animation-delay: 0.1s; }\n.eq-bars i:nth-child(3) { animation-delay: 0.22s; }\n.eq-bars i:nth-child(4) { animation-delay: 0.08s; }\n.eq-bars i:nth-child(5) { animation-delay: 0.3s; }\n.eq-bars i:nth-child(6) { animation-delay: 0.15s; }\n@keyframes eqJump {\n  0% { height: 6px; opacity: 0.45; }\n  100% { height: 28px; opacity: 1; }\n}\n.chips-row {\n  display: flex;\n  gap: 10px;\n  flex-wrap: wrap;\n  justify-content: center;\n  margin-top: 18px;\n}\n.chip {\n  padding: 10px 18px;\n  border-radius: 999px;\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--i);\n  opacity: 0;\n  transform: translateY(12px);\n  transition: opacity 0.35s ease, transform 0.4s var(--spring);\n}\n.scene.active .chip { opacity: 1; transform: translateY(0); }\n.scene.active .chip:nth-child(1) { transition-delay: 0.12s; }\n.scene.active .chip:nth-child(2) { transition-delay: 0.22s; }\n.scene.active .chip:nth-child(3) { transition-delay: 0.32s; }\n\n/* Cards grid (Profile customization & AI) */\n.cards-3 {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 12px;\n  width: min(700px, 92vw);\n  margin-top: 22px;\n}\n.card-item {\n  padding: 18px 16px;\n  border-radius: 20px;\n  text-align: left;\n  opacity: 0;\n  transform: translateY(18px) scale(0.95);\n  transition: opacity 0.35s ease, transform 0.45s var(--spring);\n}\n.scene.active .card-item { opacity: 1; transform: translateY(0) scale(1); }\n.scene.active .card-item:nth-child(1) { transition-delay: 0.08s; }\n.scene.active .card-item:nth-child(2) { transition-delay: 0.18s; }\n.scene.active .card-item:nth-child(3) { transition-delay: 0.28s; }\n.card-item b { display: block; font-size: 15px; color: var(--ice); margin-bottom: 5px; }\n.card-item span { font-size: 12px; color: var(--f); line-height: 1.45; display: block; }\n\n/* Discord-style mini avatar frame preview */\n.ava-demo {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  margin-top: 14px;\n  padding: 8px 16px 8px 10px;\n  border-radius: 999px;\n}\n.ava-ring {\n  width: 32px; height: 32px;\n  border-radius: 50%;\n  display: grid; place-items: center;\n  font-weight: 800; font-size: 13px;\n  background: var(--n);\n  border: 2px solid var(--ice);\n  box-shadow: 0 0 16px rgba(159, 192, 227, 0.8);\n}\n\n/* Finale shockwave */\n.shockwave {\n  position: absolute;\n  width: 140px; height: 140px;\n  border-radius: 50%;\n  border: 2px solid rgba(159, 192, 227, 0.7);\n  opacity: 0;\n  pointer-events: none;\n}\n.scene.active .shockwave {\n  animation: waveOut 1.1s var(--ease) forwards;\n}\n@keyframes waveOut {\n  0% { transform: scale(0.4); opacity: 0.9; }\n  100% { transform: scale(5.5); opacity: 0; }\n}\n.olymp-final { padding: 28px 54px; border-radius: 34px; }\n.olymp-final h1 {\n  margin: 0;\n  font: 800 clamp(48px, 8vw, 108px)/0.95 Unbounded, sans-serif;\n  letter-spacing: 0.08em;\n  background: linear-gradient(180deg, #FFFFFF 0%, var(--ice) 100%);\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  filter: drop-shadow(0 0 36px rgba(159, 192, 227, 0.55));\n}\n.olymp-final p {\n  margin: 14px 0 0;\n  font-size: 14px;\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--f);\n}\n\n/* === CONTROLS BAR === */\n.controls {\n  position: fixed;\n  bottom: 18px;\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 30;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 6px 12px;\n  border-radius: 999px;\n}\n.ctrl-btn {\n  padding: 7px 14px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 700;\n  color: var(--i);\n  background: rgba(232, 239, 243, 0.1);\n  transition: background 0.2s ease;\n  white-space: nowrap;\n}\n.ctrl-btn:hover { background: rgba(232, 239, 243, 0.22); }\n.ctrl-btn.pulse-sound {\n  background: rgba(159, 192, 227, 0.3);\n  color: #FFFFFF;\n  box-shadow: 0 0 18px rgba(159, 192, 227, 0.55);\n}\n.progress-track {\n  width: 110px;\n  height: 4px;\n  border-radius: 4px;\n  background: rgba(255, 255, 255, 0.14);\n  overflow: hidden;\n}\n.progress-fill {\n  width: 0%;\n  height: 100%;\n  background: var(--ice);\n  box-shadow: 0 0 10px var(--ice);\n}\n\n@media (max-width: 680px) {\n  .hud {\n    inset: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(74px + env(safe-area-inset-bottom, 0px));\n    font-size: 9.5px;\n  }\n  .hud-tc { display: none; }\n  .timer-ring { width: 38px; height: 38px; font-size: 10px; }\n  .timer-ring svg { width: 38px; height: 38px; }\n  .bracket { width: 14px; height: 14px; }\n  .b-tl { top: 36px; left: 14px; }\n  .b-tr { top: 36px; right: 14px; }\n  .b-bl { bottom: 72px; left: 14px; }\n  .b-br { bottom: 72px; right: 14px; }\n\n  .scene { padding: 62px 16px 86px; }\n  .k-label { font-size: 10.5px; margin-bottom: 10px; }\n  .k-title { font-size: clamp(24px, 7.6vw, 38px); line-height: 1.12; }\n  .hl { padding: 3px 12px; border-radius: 10px; }\n  .hl::before { border-radius: 10px; }\n\n  .draft-box { padding: 14px 12px; border-radius: 18px; width: 100%; margin-top: 16px; }\n  .roles-row { grid-template-columns: repeat(5, 1fr); gap: 5px; }\n  .role-pill { padding: 8px 2px; font-size: 9px; border-radius: 9px; }\n\n  .rp-num { font-size: clamp(40px, 12vw, 64px); }\n  .chips-row { gap: 7px; margin-top: 14px; }\n  .chip { padding: 7px 12px; font-size: 11px; }\n\n  .ava-demo { margin-top: 10px; padding: 6px 12px 6px 8px; }\n  .ava-ring { width: 26px; height: 26px; font-size: 11px; }\n  .cards-3 { grid-template-columns: 1fr; gap: 8px; margin-top: 12px; width: 100%; }\n  .card-item { padding: 12px 14px; border-radius: 16px; }\n  .card-item b { font-size: 13.5px; margin-bottom: 2px; }\n  .card-item span { font-size: 11.5px; }\n\n  .olymp-final { padding: 20px 26px; border-radius: 26px; }\n  .olymp-final h1 { font-size: clamp(40px, 13vw, 62px); }\n  .olymp-final p { font-size: 11.5px; margin-top: 10px; }\n\n  .controls {\n    bottom: calc(12px + env(safe-area-inset-bottom, 0px));\n    width: calc(100vw - 24px);\n    max-width: 390px;\n    justify-content: space-between;\n    gap: 6px;\n    padding: 5px 8px;\n  }\n  .ctrl-btn { padding: 6px 10px; font-size: 11px; }\n  .progress-track { flex: 1; width: auto; min-width: 48px; }\n}\n\n.ctrl-btn.skip-btn {\n  background: rgba(159, 192, 227, 0.18);\n  border: 1px solid rgba(159, 192, 227, 0.42);\n  color: #FFFFFF;\n}\n.ctrl-btn.skip-btn:hover {\n  background: rgba(159, 192, 227, 0.32);\n}\nbody.hosted .host-hide { display: none; }\nbody.hosted .controls {\n  left: 16px;\n  transform: none;\n  width: auto;\n  max-width: calc(100vw - 170px);\n}\n@media (max-width: 680px) {\n  body.hosted .controls {\n    left: 12px;\n    max-width: calc(100vw - 156px);\n  }\n}\n\n<\/style>\n<\/head>\n<body>\n\n<div class=\"stage\">\n  <div class=\"cam-rig\" id=\"camRig\">\n    <div class=\"grid-bg\"><\/div>\n    <div class=\"scan-beam\" id=\"scanBeam\"><\/div>\n    <div class=\"scanlines\"><\/div>\n\n    <!-- SCENE 1 -->\n    <section class=\"scene\" id=\"s1\">\n      <div class=\"k-label\">01 // MLBB CUSTOM ARENA<\/div>\n      <h2 class=\"k-title\">\n        <span class=\"word w1\">\u0425\u0412\u0410\u0422\u0418\u0422<\/span> <span class=\"word w2 hl\">\u0420\u0410\u041d\u0414\u041e\u041c\u0410.<\/span><br>\n        <span class=\"word w3\">\u041f\u041e\u0420\u0410 \u0412<\/span> <span class=\"word w4\">OLYMP.<\/span>\n      <\/h2>\n    <\/section>\n\n    <!-- SCENE 2 -->\n    <section class=\"scene\" id=\"s2\">\n      <div class=\"k-label\">02 // \u041c\u0423\u041b\u042c\u0422\u0418-\u041b\u041e\u0411\u0411\u0418 \u0418 \u0411\u0410\u041b\u0410\u041d\u0421<\/div>\n      <h2 class=\"k-title\"><span class=\"word w1\">\u0423\u041c\u041d\u042b\u0419<\/span> <span class=\"word w2 hl\">\u0414\u0420\u0410\u0424\u0422 5\u00d75<\/span><\/h2>\n      <div class=\"draft-box lg\">\n        <div class=\"laser-scan\"><\/div>\n        <div style=\"display:flex;justify-content:space-between;font-size:12px;color:var(--f)\">\n          <span>\u0414\u041e 10 \u041e\u0422\u041a\u0420\u042b\u0422\u042b\u0425 \u041b\u041e\u0411\u0411\u0418<\/span>\n          <span style=\"color:var(--ice);font-weight:700\">\u0411\u0410\u041b\u0410\u041d\u0421 \u041f\u041e RP<\/span>\n        <\/div>\n        <div class=\"roles-row\">\n          <div class=\"role-pill\">JUNGLE<\/div>\n          <div class=\"role-pill\">EXP<\/div>\n          <div class=\"role-pill\">MID<\/div>\n          <div class=\"role-pill\">GOLD<\/div>\n          <div class=\"role-pill\">ROAM<\/div>\n        <\/div>\n      <\/div>\n    <\/section>\n\n    <!-- SCENE 3 -->\n    <section class=\"scene\" id=\"s3\">\n      <div class=\"k-label\">03 // \u0421\u0415\u0417\u041e\u041d 42 \u00b7 \u041d\u0410\u0413\u0420\u0410\u0414\u042b \u0417\u0410 RP<\/div>\n      <div class=\"rp-num\" id=\"rpCounter\">0 RP<\/div>\n      <div class=\"eq-bars\"><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><\/div>\n      <div class=\"chips-row\">\n        <span class=\"chip lg\">+25 RP \u0417\u0410 MVP<\/span>\n        <span class=\"chip lg\">\u041f\u0420\u0418\u0417\u042b \u0417\u0410 \u0422\u041e\u041f \u0421\u0415\u0417\u041e\u041d\u0410<\/span>\n        <span class=\"chip lg\">\u0417\u0410\u041b \u0421\u041b\u0410\u0412\u042b<\/span>\n      <\/div>\n    <\/section>\n\n    <!-- SCENE 4 -->\n    <section class=\"scene\" id=\"s4\">\n      <div class=\"k-label\">04 // \u041a\u0410\u0421\u0422\u041e\u041c\u0418\u0417\u0410\u0426\u0418\u042f \u0412 \u0411\u041e\u0422\u0415<\/div>\n      <h2 class=\"k-title\"><span class=\"word w1\">\u0422\u0412\u041e\u0419<\/span> <span class=\"word w2 hl\">\u041f\u0420\u041e\u0424\u0418\u041b\u042c<\/span><\/h2>\n      <div class=\"ava-demo lg\">\n        <span class=\"ava-ring\">\u0418<\/span>\n        <span style=\"font-size:12.5px;font-weight:700\">\u0418\u0433\u0440\u043e\u043a \u00b7 <span style=\"color:var(--ice)\">\u0421\u0435\u0437\u043e\u043d 42<\/span><\/span>\n      <\/div>\n      <div class=\"cards-3\">\n        <div class=\"card-item lg\"><b>\u0411\u0410\u041d\u041d\u0415\u0420 \u0418 \u0424\u041e\u041d<\/b><span>\u041e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u0438\u0435 \u043f\u0440\u043e\u0444\u0438\u043b\u044f \u0441 \u0430\u0440\u0442\u043e\u043c \u0433\u0435\u0440\u043e\u044f \u043a\u0430\u043a \u0432 Discord<\/span><\/div>\n        <div class=\"card-item lg\"><b>\u0422\u0418\u0422\u0423\u041b\u042b \u0418 \u0411\u0415\u0419\u0414\u0416\u0418<\/b><span>\u0420\u0435\u0434\u043a\u0438\u0435 \u0437\u0432\u0430\u043d\u0438\u044f \u0438 \u0437\u043d\u0430\u0447\u043a\u0438 \u0437\u0430 \u0441\u0435\u0440\u0438\u0438 \u043f\u043e\u0431\u0435\u0434<\/span><\/div>\n        <div class=\"card-item lg\"><b>\u041a\u0410\u0421\u0422\u041e\u041c\u0418\u0417\u0410\u0426\u0418\u042f<\/b><span>\u0420\u0430\u043c\u043a\u0438 \u0430\u0432\u0430\u0442\u0430\u0440\u043a\u0438, \u044d\u0444\u0444\u0435\u043a\u0442\u044b \u0438 \u0444\u043e\u043d \u043f\u0440\u043e\u0444\u0438\u043b\u044f<\/span><\/div>\n      <\/div>\n    <\/section>\n\n    <!-- SCENE 5 -->\n    <section class=\"scene\" id=\"s5\">\n      <div class=\"k-label\">05 // \u0412\u0421\u0422\u0420\u041e\u0415\u041d\u041d\u042b\u0419 \u0418\u041d\u0422\u0415\u041b\u041b\u0415\u041a\u0422<\/div>\n      <h2 class=\"k-title\"><span class=\"word w1\">OLYMP<\/span> <span class=\"word w2 hl-glass lg\">AI<\/span><\/h2>\n      <div class=\"cards-3\">\n        <div class=\"card-item lg\"><b>\u0414\u0420\u0410\u0424\u0422<\/b><span>\u041f\u0438\u043a\u0438, \u0431\u0430\u043d\u044b \u0438 \u0441\u0438\u043d\u0435\u0440\u0433\u0438\u044f \u043f\u043e\u0434 \u0436\u0438\u0432\u0443\u044e \u043c\u0435\u0442\u0443<\/span><\/div>\n        <div class=\"card-item lg\"><b>\u0427\u0410\u0422<\/b><span>\u041e\u0442\u0432\u0435\u0442\u044b \u043f\u043e \u0433\u0435\u0440\u043e\u044f\u043c \u0438 \u043f\u0440\u0430\u0432\u0438\u043b\u0430\u043c \u043b\u043e\u0431\u0431\u0438<\/span><\/div>\n        <div class=\"card-item lg\"><b>\u041a\u041e\u0423\u0427<\/b><span>\u0420\u0430\u0437\u0431\u043e\u0440 \u0442\u0432\u043e\u0438\u0445 \u043a\u0430\u0441\u0442\u043e\u043c\u043e\u043a \u0438 \u0440\u043e\u043b\u0435\u0439<\/span><\/div>\n      <\/div>\n    <\/section>\n\n    <!-- SCENE 6 -->\n    <section class=\"scene\" id=\"s6\">\n      <div class=\"shockwave\"><\/div>\n      <div class=\"olymp-final lg\">\n        <h1>OLYMP<\/h1>\n        <p>\u0421\u0432\u043e\u044f \u043a\u043e\u043c\u0430\u043d\u0434\u0430. \u0421\u0432\u043e\u0439 Olympus.<\/p>\n      <\/div>\n    <\/section>\n  <\/div>\n\n  <div class=\"flash\" id=\"flash\"><\/div>\n\n  <div class=\"hud\">\n    <div class=\"hud-tl\"><i class=\"rec-dot\"><\/i>OLYMP // INTRO_15S<\/div>\n    <div class=\"hud-tc\" id=\"sceneTag\">SCENE 01 / 06<\/div>\n    <div class=\"hud-tr\">\n      <span>ARCTIC HARBOR<\/span>\n      <div class=\"timer-ring\">\n        <svg width=\"46\" height=\"46\" viewBox=\"0 0 46 46\">\n          <circle cx=\"23\" cy=\"23\" r=\"20\" fill=\"none\" stroke=\"rgba(159,192,227,0.2)\" stroke-width=\"2\"/>\n          <circle id=\"ringArc\" cx=\"23\" cy=\"23\" r=\"20\" fill=\"none\" stroke=\"#9FC0E3\" stroke-width=\"2\" stroke-dasharray=\"125.6\" stroke-dashoffset=\"0\" stroke-linecap=\"round\"/>\n        <\/svg>\n        <span id=\"timerText\">00:15<\/span>\n      <\/div>\n    <\/div>\n    <div class=\"hud-bl\">CODE-DRIVEN MOTION<\/div>\n    <div class=\"hud-br\">60 FPS \u00b7 SYNTH AUDIO<\/div>\n  <\/div>\n\n  <div class=\"bracket b-tl\"><\/div>\n  <div class=\"bracket b-tr\"><\/div>\n  <div class=\"bracket b-bl\"><\/div>\n  <div class=\"bracket b-br\"><\/div>\n<\/div>\n\n<div class=\"controls lg\">\n  <button class=\"ctrl-btn host-hide\" id=\"playBtn\">\u275a\u275a \u041f\u0430\u0443\u0437\u0430<\/button>\n  <button class=\"ctrl-btn host-hide\" id=\"replayBtn\">\u21bb \u0421\u043d\u0430\u0447\u0430\u043b\u0430<\/button>\n  <div class=\"progress-track\"><div class=\"progress-fill\" id=\"progressFill\"><\/div><\/div>\n  <button class=\"ctrl-btn pulse-sound\" id=\"soundBtn\">\ud83d\udd0a \u0411\u0438\u0442<\/button>\n  <button class=\"ctrl-btn host-hide\" id=\"trackBtn\" title=\"\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c MP3 KIRAW\">\ud83c\udfb5 MP3<\/button>\n  <button class=\"ctrl-btn skip-btn\" id=\"skipBtn\">\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u2197<\/button>\n  <input type=\"file\" id=\"audioFile\" accept=\"audio/*\" hidden>\n<\/div>\n\n<script>\nconst DURATION = 15000;\nconst SCENES = [\n  { id: 's1', start: 0,     end: 2300,  tag: 'SCENE 01 / 06' },\n  { id: 's2', start: 2300,  end: 5000,  tag: 'SCENE 02 / 06' },\n  { id: 's3', start: 5000,  end: 7800,  tag: 'SCENE 03 / 06' },\n  { id: 's4', start: 7800,  end: 10600, tag: 'SCENE 04 / 06' },\n  { id: 's5', start: 10600, end: 13000, tag: 'SCENE 05 / 06' },\n  { id: 's6', start: 13000, end: 15000, tag: 'SCENE 06 / 06' },\n];\n\n\n\nconst camRig = document.getElementById('camRig');\nconst flash = document.getElementById('flash');\nconst timerText = document.getElementById('timerText');\nconst ringArc = document.getElementById('ringArc');\nconst sceneTag = document.getElementById('sceneTag');\nconst progressFill = document.getElementById('progressFill');\nconst rpCounter = document.getElementById('rpCounter');\nconst playBtn = document.getElementById('playBtn');\nconst replayBtn = document.getElementById('replayBtn');\nconst soundBtn = document.getElementById('soundBtn');\n\nlet elapsed = 0;\nlet playing = true;\nlet lastTs = performance.now();\nlet lastSceneIdx = -1;\nlet soundOn = false;\nlet audioCtx = null;\nlet lastBeat = -1;\n\nfunction ensureAudio() {\n  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();\n  if (audioCtx.state === 'suspended') audioCtx.resume();\n}\n\nlet customAudioEl = null;\n\nfunction makeDistortionCurve(amount = 45) {\n  const n = 44100, curve = new Float32Array(n);\n  for (let i = 0; i < n; i++) {\n    const x = (i * 2) / n - 1;\n    curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));\n  }\n  return curve;\n}\n\n// Dark Phonk 808 Kick / Sub\nfunction play808(freq = 55, dur = 0.28) {\n  if (!soundOn || !audioCtx || customAudioEl) return;\n  const now = audioCtx.currentTime;\n  const osc = audioCtx.createOscillator();\n  const shaper = audioCtx.createWaveShaper();\n  const filter = audioCtx.createBiquadFilter();\n  const gain = audioCtx.createGain();\n  osc.type = 'sine';\n  osc.frequency.setValueAtTime(freq * 2.2, now);\n  osc.frequency.exponentialRampToValueAtTime(freq, now + 0.055);\n  shaper.curve = makeDistortionCurve(35);\n  filter.type = 'lowpass';\n  filter.frequency.setValueAtTime(240, now);\n  gain.gain.setValueAtTime(0.32, now);\n  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);\n  osc.connect(shaper); shaper.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);\n  osc.start(now); osc.stop(now + dur);\n}\n\n// Classic Phonk Cowbell Lead (two detuned square oscillators through bandpass)\nfunction playCowbell(freq = 540, dur = 0.16) {\n  if (!soundOn || !audioCtx || customAudioEl) return;\n  const now = audioCtx.currentTime;\n  const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();\n  const bp = audioCtx.createBiquadFilter(), g = audioCtx.createGain();\n  o1.type = 'square'; o2.type = 'square';\n  o1.frequency.setValueAtTime(freq, now);\n  o2.frequency.setValueAtTime(freq * 1.49, now);\n  bp.type = 'bandpass'; bp.frequency.setValueAtTime(980, now); bp.Q.value = 2.4;\n  g.gain.setValueAtTime(0.085, now);\n  g.gain.exponentialRampToValueAtTime(0.0008, now + dur);\n  o1.connect(bp); o2.connect(bp); bp.connect(g); g.connect(audioCtx.destination);\n  o1.start(now); o2.start(now);\n  o1.stop(now + dur); o2.stop(now + dur);\n}\n\nfunction playHat() {\n  if (!soundOn || !audioCtx || customAudioEl) return;\n  const now = audioCtx.currentTime;\n  const bufSize = Math.floor(audioCtx.sampleRate * 0.04);\n  const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);\n  const d = buf.getChannelData(0);\n  for (let i = 0; i < bufSize; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);\n  const src = audioCtx.createBufferSource(); src.buffer = buf;\n  const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;\n  const g = audioCtx.createGain(); g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);\n  src.connect(hp); hp.connect(g); g.connect(audioCtx.destination);\n  src.start(now);\n}\n\nfunction playTransition(isFinale = false) {\n  if (!soundOn || !audioCtx || customAudioEl) return;\n  if (isFinale) {\n    play808(46, 0.75);\n    [480, 540, 640].forEach((f, idx) => setTimeout(() => playCowbell(f, 0.25), idx * 70));\n  } else {\n    play808(58, 0.2);\n  }\n}\n\nconst BASS_808 = [55, 55, 49, 43.65];\nconst COWBELL_MEL = [540, 0, 640, 540, 480, 0, 540, 720];\n\n\nconst scanBeam = document.getElementById('scanBeam');\nconst stageEl = document.querySelector('.stage');\n\nfunction triggerImpact() {\n  camRig.classList.remove('punch');\n  flash.classList.remove('pop');\n  void camRig.offsetWidth;\n  camRig.classList.add('punch');\n  flash.classList.add('pop');\n  scanBeam.classList.remove('sweep'); void scanBeam.offsetWidth; scanBeam.classList.add('sweep');\n}\n\nfunction tick(now) {\n  const dt = now - lastTs;\n  lastTs = now;\n\n  if (playing) {\n    elapsed += dt;\n    if (elapsed >= DURATION) {\n      if (isHosted) {\n        elapsed = DURATION;\n        playing = false;\n        finishIntro();\n        return;\n      }\n      elapsed = 0;\n      lastSceneIdx = -1;\n      lastBeat = -1;\n    }\n\n    const beat = Math.floor(elapsed / 210);\n    if (beat !== lastBeat && soundOn) {\n      lastBeat = beat;\n      stageEl.classList.toggle('bass-hit', beat % 2 === 0);\n      if (beat % 2 === 0) play808(BASS_808[Math.floor(beat / 4) % BASS_808.length], 0.26);\n      playHat();\n      const note = COWBELL_MEL[beat % COWBELL_MEL.length];\n      if (note) playCowbell(note, 0.15);\n    }\n  }\n\n  const secLeft = Math.max(0, Math.ceil((DURATION - elapsed) / 1000));\n  timerText.textContent = '00:' + String(secLeft).padStart(2, '0');\n  ringArc.style.strokeDashoffset = (125.6 * (elapsed / DURATION)).toFixed(1);\n  progressFill.style.width = ((elapsed / DURATION) * 100).toFixed(2) + '%';\n\n  let activeIdx = 0;\n  for (let i = 0; i < SCENES.length; i++) {\n    const s = SCENES[i];\n    const el = document.getElementById(s.id);\n    if (elapsed >= s.start && elapsed < s.end) {\n      activeIdx = i;\n      el.classList.add('active');\n      el.classList.remove('exit');\n    } else if (elapsed >= s.end) {\n      el.classList.remove('active');\n      el.classList.add('exit');\n    } else {\n      el.classList.remove('active', 'exit');\n    }\n  }\n\n  if (activeIdx !== lastSceneIdx) {\n    lastSceneIdx = activeIdx;\n    sceneTag.textContent = SCENES[activeIdx].tag;\n    triggerImpact();\n    playTransition(activeIdx === 5);\n  }\n\n  if (elapsed >= 5000 && elapsed < 7800) {\n    const p = Math.min(1, (elapsed - 5000) / 1400);\n    const eased = 1 - Math.pow(1 - p, 3);\n    rpCounter.textContent = Math.round(eased * 1240).toLocaleString('ru-RU') + ' RP';\n  }\n\n  \nrequestAnimationFrame(tick);\n}\n\nconst isHosted = new URLSearchParams(location.search).has('host');\nconst skipBtn = document.getElementById('skipBtn');\nif (isHosted) {\n  document.body.classList.add('hosted');\n  skipBtn.style.display = 'none'; // \u0440\u043e\u0434\u0438\u0442\u0435\u043b\u044c\u0441\u043a\u0438\u0439 #introSkip \u0443\u0436\u0435 \u0432 \u0443\u0433\u043b\u0443\n}\n\nlet introFinished = false;\nfunction finishIntro() {\n  if (introFinished) return;\n  introFinished = true;\n  playing = false;\n  soundOn = false;\n  if (customAudioEl) customAudioEl.pause();\n  if (window.parent !== window) {\n    window.parent.postMessage('olymp-intro-done', '*');\n  }\n}\n\nskipBtn.onclick = finishIntro;\n\nconst trackBtn = document.getElementById('trackBtn');\nconst audioFile = document.getElementById('audioFile');\ntrackBtn.onclick = () => audioFile.click();\naudioFile.onchange = e => {\n  const file = e.target.files?.[0];\n  if (!file) return;\n  if (customAudioEl) { customAudioEl.pause(); URL.revokeObjectURL(customAudioEl.src); }\n  customAudioEl = new Audio(URL.createObjectURL(file));\n  customAudioEl.loop = true;\n  soundOn = true;\n  soundBtn.classList.remove('pulse-sound');\n  soundBtn.textContent = '\ud83d\udd0a ' + file.name.slice(0, 10);\n  if (playing) { customAudioEl.currentTime = elapsed / 1000; customAudioEl.play().catch(() => {}); }\n};\n\nplayBtn.onclick = () => {\n  playing = !playing;\n  playBtn.textContent = playing ? '\u275a\u275a \u041f\u0430\u0443\u0437\u0430' : '\u25b6 \u041f\u0443\u0441\u043a';\n  if (customAudioEl) { if (playing) customAudioEl.play().catch(() => {}); else customAudioEl.pause(); }\n};\nreplayBtn.onclick = () => {\n  introFinished = false;\n  elapsed = 0;\n  lastSceneIdx = -1;\n  lastBeat = -1;\n  playing = true;\n  playBtn.textContent = '\u275a\u275a \u041f\u0430\u0443\u0437\u0430';\n  if (customAudioEl) { customAudioEl.currentTime = 0; if (soundOn) customAudioEl.play().catch(() => {}); }\n  else if (soundOn) { ensureAudio(); playTransition(false); }\n};\nsoundBtn.onclick = () => {\n  ensureAudio();\n  soundOn = !soundOn;\n  soundBtn.classList.toggle('pulse-sound', !soundOn);\n  soundBtn.textContent = soundOn ? '\ud83d\udd0a \u0411\u0438\u0442 \u0432\u043a\u043b' : '\ud83d\udd07 \u0411\u0438\u0442 \u0432\u044b\u043a\u043b';\n  if (customAudioEl) { if (soundOn && playing) customAudioEl.play().catch(() => {}); else customAudioEl.pause(); }\n  if (soundOn) playTransition(false);\n};\n\nrequestAnimationFrame(tick);\n<\/script>\n<\/body>\n<\/html>";
+  function mountIntro() {
+    if (document.getElementById('intro')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'intro';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#08131F;transition:opacity .35s ease';
+    wrap.innerHTML = '<iframe id="introFrame" style="width:100%;height:100%;border:0" allow="autoplay"></iframe><button id="introSkip" type="button" style="position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2;background:rgba(12,24,38,.76);color:#E8EFF3;border:1px solid rgba(159,192,227,.38);border-radius:999px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font:700 12px Manrope,Arial,sans-serif;letter-spacing:.3px;padding:10px 16px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)">Пропустить ↗</button>';
+    document.body.appendChild(wrap);
+    bindIntro(wrap);
+  }
+  function bindIntro(el) {
+    var fr = el.querySelector('#introFrame');
+    var done = false, t;
+    fr.srcdoc = INTRO_HTML.replace('location.search', '"?host=1"');
+    function close() {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      window.removeEventListener('message', onMsg);
+      el.style.opacity = '0';
+      setTimeout(function(){ el.remove(); }, 350);
+    }
+    function onMsg(e) { if (e.data === 'olymp-intro-done') close(); }
+    window.addEventListener('message', onMsg);
+    el.querySelector('#introSkip').onclick = close;
+    t = setTimeout(close, 16500);
+  }
+  window.replayOlympIntro = mountIntro;
+  bindIntro(document.getElementById('intro'));
+})();
+</script>
+
+<div class="aura-bg"></div>
+
+<header class="top">
+  <span class="logo"><i class="logo-sq"></i>OLYMP</span>
+  <div class="nav-wrap lg-pill" id="navWrap">
+    <div class="nav-indicator" id="navInd"></div>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <button class="on" data-tab="home">Главная</button>
+      <button data-tab="lobby">Лобби</button>
+      <button data-tab="heroes">Герои</button>
+      <button data-tab="rating">Рейтинг</button>
+      <button data-tab="tournaments">Турниры</button>
+      <button data-tab="ai">AI</button>
+    </nav>
+  </div>
+  <button class="ava lg-pill" id="avaBtn" aria-label="Профиль игрока">И</button>
+</header>
+
+<main class="page">
+  <!-- 01 · HERO -->
+  <section class="band" id="sec01">
+    <div class="rail"><span class="rail-num">01</span><span class="rail-sq"></span><span class="rail-line"></span></div>
+    <div class="band-body">
+      <div class="meta-col">
+        <div class="micro-top">
+          <span>OLYMP<br>MLBB<br>CUSTOM</span>
+          <span>5X5 CUSTOM<br>SEASON 04<br>1 240 RP</span>
+        </div>
+        <div>
+          <h1 class="ed-title"><span class="solid">СОБЕРИ СВОИХ</span><span class="hollow">НАЧНИ ИГРУ</span></h1>
+          <p class="ed-copy">Кастомки MLBB, в которые хочется вернуться. Своя команда, чистый драфт и живой рейтинг.</p>
+          <div class="ed-actions">
+            <button class="btn-solid" id="enterLobbyBtn">ВОЙТИ В ЛОББИ →</button>
+            <button class="btn-glass lg-pill" id="introBtn">▶ СМОТРЕТЬ ИНТРО</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="art-col">
+        <div class="art-frame lg-glass">
+          <div class="art-inner" id="heroFrame">
+            <img id="heroArtMain" alt="" src="" decoding="async">
+            <div class="art-chip lg-pill art-chip-tl"><span id="lobbyCountTop">07</span> / 10 В ЛОББИ</div>
+            <div class="art-chip lg-pill art-chip-br" id="heroBadgeName">GRANGER</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · LOBBY -->
+  <section class="band" id="sec02">
+    <div class="rail"><span class="rail-num">02</span><span class="rail-sq"></span><span class="rail-line"></span></div>
+    <div class="band-body flip">
+      <div class="meta-col">
+        <div class="micro-top">
+          <span>TURN IDEAS<br>INTO<br>MATCHES</span>
+          <span>LOBBY #402<br>OPEN<br>DRAFT</span>
+        </div>
+        <div>
+          <h2 class="ed-title"><span class="solid">СВОЁ ЛОББИ</span><span class="hollow">БЕЗ ШУМА</span></h2>
+          <p class="ed-copy">Заходи в открытую комнату 5x5 за десять секунд. Сбалансированный подбор и ноль лишнего ожидания.</p>
+          <div class="ed-actions">
+            <button class="btn-solid" id="openLobbyBtn2">СМОТРЕТЬ →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="art-col">
+        <div class="art-frame lg-glass">
+          <div class="art-inner">
+            <img id="artSec02" alt="" src="" loading="lazy" decoding="async">
+            <div class="art-caption">OLYMP #402<br>НАБОР ОТКРЫТ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · RATING -->
+  <section class="band" id="sec03">
+    <div class="rail"><span class="rail-num">03</span><span class="rail-sq"></span><span class="rail-line"></span></div>
+    <div class="band-body">
+      <div class="meta-col">
+        <div class="micro-top">
+          <span>PEOPLE<br>SKILL<br>EMOTIONS</span>
+          <span>MORE THAN<br>JUST<br>GAMES</span>
+        </div>
+        <div>
+          <h2 class="ed-title"><span class="solid">ЧЕСТНЫЙ</span><span class="hollow">РЕЙТИНГ</span></h2>
+          <p class="ed-copy">Копи RP за победы и MVP в закрытых матчах. Поднимайся в топе четвёртого сезона и забирай слоты в кубки.</p>
+          <div class="ed-actions">
+            <button class="btn-solid" id="openRatingBtn">ТАБЛИЦА →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="art-col">
+        <div class="art-frame lg-glass">
+          <div class="art-inner">
+            <img id="artSec03" alt="" src="" loading="lazy" decoding="async">
+            <div class="script-accent">real games<br>real skill</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · HERO SWITCHER -->
+  <section class="band" id="sec04">
+    <div class="rail"><span class="rail-num">04</span><span class="rail-sq"></span><span class="rail-line"></span></div>
+    <div class="band-body flip">
+      <div class="meta-col">
+        <div class="micro-top">
+          <span>DETAILS<br>MAKE<br>THE STORY</span>
+          <span>CHOOSE<br>YOUR<br>HERO</span>
+        </div>
+        <div>
+          <h2 class="ed-title"><span class="solid">ТВОЙ</span><span class="hollow">ГЕРОЙ</span></h2>
+          <div class="hero-strip" id="heroStrip"></div>
+          <p class="ed-copy" id="heroStatsLine">Винрейт 54.2% · KDA 7.8 · 142 матча в закрытых играх OLYMP.</p>
+        </div>
+      </div>
+
+      <div class="art-col">
+        <div class="art-frame lg-glass">
+          <div class="art-inner" id="heroPreviewFrame">
+            <img id="artSec04" alt="" src="" loading="lazy" decoding="async">
+            <div class="art-caption" id="heroCaption04">GRANGER<br>SEASON 4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · TOURNAMENTS -->
+  <section class="band" id="sec05">
+    <div class="rail"><span class="rail-num">05</span><span class="rail-sq"></span><span class="rail-line"></span></div>
+    <div class="band-body">
+      <div class="meta-col">
+        <div class="micro-top">
+          <span>MOVE<br>CREATE<br>COMPETE</span>
+          <span>OLYMP<br>CUP</span>
+        </div>
+        <div>
+          <h2 class="ed-title"><span class="solid">КУБКИ</span><span class="hollow">OLYMP</span></h2>
+          <p class="ed-copy">Еженедельные закрытые турниры 1×1 и 5×5 с сеткой на выбывание.</p>
+          <div class="ed-actions">
+            <button class="btn-solid" id="openTourBtn">ТУРНИРЫ →</button>
+            <button class="btn-glass lg-pill" id="openMetaBtn">МЕТА И ГЕРОИ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="art-col">
+        <div class="art-frame lg-glass">
+          <div class="art-inner">
+            <img id="artSec05" alt="" src="" loading="lazy" decoding="async">
+            <div class="art-chip lg-pill art-chip-tl">1×1 И 5×5 СЕТКА</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- LIQUID GLASS MODAL -->
+<div class="panel-backdrop" id="panelBackdrop" aria-hidden="true">
+  <div class="panel-card lg-glass" id="panelCard" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title" id="panelTitle"></h2>
+        <p class="panel-sub" id="panelSub"></p>
+      </div>
+      <button class="close-btn lg-pill" id="closePanel" aria-label="Закрыть">✕</button>
+    </div>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<div class="toast lg-pill" id="toast"></div>
+
+<script>
+const H = [{"n": "Granger", "fb": "/img/heroes/granger.webp", "t": "/img/heroes/granger-thumb.webp", "p": "50% 22%", "m": "50% 20%", "tp": "52% 18%", "wr": "56.4%", "kda": "8.4", "matches": "148"}, {"n": "Freya", "fb": "/img/heroes/freya.webp", "t": "/img/heroes/freya-thumb.webp", "p": "54% 30%", "m": "54% 28%", "tp": "56% 30%", "wr": "58.2%", "kda": "7.6", "matches": "174"}, {"n": "Fanny", "fb": "/img/heroes/fanny.webp", "t": "/img/heroes/fanny-thumb.webp", "p": "46% 24%", "m": "46% 22%", "tp": "44% 20%", "wr": "61.5%", "kda": "9.2", "matches": "196"}];
+
+const heroArtMain = document.getElementById('heroArtMain');
+const heroFrame = document.getElementById('heroFrame');
+const heroBadgeName = document.getElementById('heroBadgeName');
+const artSec02 = document.getElementById('artSec02');
+const artSec03 = document.getElementById('artSec03');
+const artSec04 = document.getElementById('artSec04');
+const artSec05 = document.getElementById('artSec05');
+const heroStrip = document.getElementById('heroStrip');
+const heroStatsLine = document.getElementById('heroStatsLine');
+const heroCaption04 = document.getElementById('heroCaption04');
+const nav = document.getElementById('nav');
+const navInd = document.getElementById('navInd');
+const panelBackdrop = document.getElementById('panelBackdrop');
+const panelCard = document.getElementById('panelCard');
+const panelTitle = document.getElementById('panelTitle');
+const panelSub = document.getElementById('panelSub');
+const panelBody = document.getElementById('panelBody');
+const toastEl = document.getElementById('toast');
+
+let currentHero = 0;
+let joinedLobbyId = null;
+let joinedTournaments = new Set();
+let toastTimer = null;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+document.querySelectorAll('.lg-glass').forEach(el => {
+  let rafPending = false;
+  el.addEventListener('pointermove', e => {
+    if (rafPending) return;
+    rafPending = true;
+    const cx = e.clientX, cy = e.clientY;
+    requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', ((cx - r.left) / r.width * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', ((cy - r.top) / r.height * 100).toFixed(1) + '%');
+      rafPending = false;
+    });
+  }, { passive: true });
+});
+
+function renderHeroStrip() {
+  heroStrip.innerHTML = H.map((h, i) => `
+    <button class="hero-pick lg-glass" aria-pressed="${i === currentHero}" data-idx="${i}">
+      <img src="${h.t}" alt="${h.n}" style="object-position:${h.tp}">
+      <span>${h.n}</span>
+    </button>
+  `).join('');
+  heroStrip.querySelectorAll('.hero-pick').forEach(btn => {
+    btn.onclick = () => pick(parseInt(btn.getAttribute('data-idx'), 10), true);
+  });
+}
+
+function setHeroImg(img, h, onReady) {
+  img.onload = () => { if (onReady) onReady(); };
+  img.src = h.fb;
+  if (img.complete && onReady) onReady();
+}
+
+function pick(i, notify = false) {
+  currentHero = i;
+  const h = H[i];
+  const h2 = H[(i + 1) % H.length];
+  const h3 = H[(i + 2) % H.length];
+
+  heroFrame.classList.add('switching');
+  setTimeout(() => {
+    heroArtMain.style.objectPosition = matchMedia('(max-width:760px)').matches ? h.m : h.p;
+    setHeroImg(heroArtMain, h, () => heroFrame.classList.remove('switching'));
+  }, 120);
+
+  heroBadgeName.textContent = h.n.toUpperCase();
+  artSec02.style.objectPosition = h2.p; setHeroImg(artSec02, h2);
+  artSec03.style.objectPosition = h3.p; setHeroImg(artSec03, h3);
+  artSec04.style.objectPosition = h.p;  setHeroImg(artSec04, h);
+  artSec05.style.objectPosition = h2.m; setHeroImg(artSec05, h2);
+  heroCaption04.innerHTML = h.n.toUpperCase() + '<br>SEASON 4';
+  heroStatsLine.textContent = `Винрейт ${h.wr} · KDA ${h.kda} · ${h.matches} матчей в закрытых играх OLYMP.`;
+  renderHeroStrip();
+  try { localStorage.setItem('olymp_hero', String(i)); } catch (e) {}
+  if (notify) showToast('Выбран герой: ' + h.n);
+}
+
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => en.target.classList.toggle('in-view', en.isIntersecting));
+  }, { threshold: 0.35 });
+  document.querySelectorAll('.band').forEach(b => io.observe(b));
+}
+
+let startHero = 0;
+try {
+  const saved = parseInt(localStorage.getItem('olymp_hero') || '0', 10);
+  if (!Number.isNaN(saved) && saved >= 0 && saved < H.length) startHero = saved;
+} catch (e) {}
+pick(startHero);
+
+function moveNavIndicator(btn) {
+  if (!btn || !navInd) return;
+  navInd.style.width = btn.offsetWidth + 'px';
+  navInd.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+}
+requestAnimationFrame(() => moveNavIndicator(nav.querySelector('button.on')));
+window.addEventListener('resize', () => moveNavIndicator(nav.querySelector('button.on')));
+
+
+// ── Telegram WebApp & API Client (adapted for server-5.js) ──
+const tgWeb = window.Telegram?.WebApp || null;
+try { tgWeb?.ready(); tgWeb?.expand(); } catch (e) {}
+const INIT_DATA = tgWeb?.initData || '';
+let currentLobbyId = Number(new URLSearchParams(location.search).get('lobby')) || 1;
+let serverOnline = false;
+let currentProfile = null;
+let currentLobbyState = null;
+let currentPoolList = [];
+let currentLobbiesList = [];
+let currentRatingData = null;
+let currentMetaData = null;
+let selectedPoolRoles = new Set(['jungle', 'mid']);
+let aiChatHistory = [];
+let activeAiMode = 'draft';
+let activeMetaRank = 'mythic';
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (INIT_DATA) headers['X-Init-Data'] = INIT_DATA;
+  if (currentLobbyId) headers['X-Lobby'] = String(currentLobbyId);
+  if (opts.body && !(opts.body instanceof ArrayBuffer) && !(opts.body instanceof Blob) && typeof opts.body === 'object') {
+    headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || ('HTTP ' + res.status));
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  serverOnline = true;
+  return data;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const ROLE_LABELS = { jungle: 'Jungle', exp: 'EXP', mid: 'Mid', gold: 'Gold', roam: 'Roam' };
+const ROLES_ORDER = ['jungle', 'exp', 'mid', 'gold', 'roam'];
+
+// Fallback demo state when opened purely statically without server-5.js
+const FRAME_IMGS = {"comet": "/img/frames/comet.webp", "headset": "/img/frames/headset.webp", "spirit": "/img/frames/spirit.webp", "roses": "/img/frames/roses.webp", "shock": "/img/frames/shock.webp", "flame": "/img/frames/flame.webp", "frost": "/img/frames/frost.webp", "katana": "/img/frames/katana.webp"};
+const DEMO_COSMETICS = [
+  { id: 'comet', cat: 'frame', title: 'Comet Orbit', rarity: 'common', cond: 'Сыграть 10 кастомок 5×5', unlocked: true },
+  { id: 'headset', cat: 'frame', title: 'Cyber Headset', rarity: 'common', cond: 'Привязать аккаунт MLBB', unlocked: true },
+  { id: 'spirit', cat: 'frame', title: 'Arctic Spirit', rarity: 'rare', cond: 'Значок «Душа лобби»', unlocked: true },
+  { id: 'roses', cat: 'frame', title: 'Blue Roses', rarity: 'rare', cond: 'Винрейт ≥ 60% за 10+ игр', unlocked: true },
+  { id: 'shock', cat: 'frame', title: 'Overdrive Shock', rarity: 'rare', cond: 'Серия из 5 побед подряд', unlocked: false },
+  { id: 'flame', cat: 'frame', title: 'Crimson Flame', rarity: 'legendary', cond: 'Набрать 15 MVP', unlocked: false },
+  { id: 'frost', cat: 'frame', title: 'Frost Crown', rarity: 'legendary', cond: 'Занять Топ-1 сезона', unlocked: true },
+  { id: 'katana', cat: 'frame', title: 'Sakura Katana', rarity: 'legendary', cond: 'Победа в турнире OLYMP', unlocked: true },
+  { id: 'np-arctic', cat: 'np', title: 'Arctic Glass', rarity: 'common', cond: 'Доступна всем', unlocked: true },
+  { id: 'np-star', cat: 'np', title: 'Star Swirl', rarity: 'rare', cond: 'Набрать 5 MVP', unlocked: true },
+  { id: 'np-crimson', cat: 'np', title: 'Crimson Blade', rarity: 'rare', cond: 'Серия 5 побед', unlocked: false },
+  { id: 'np-glitter', cat: 'np', title: 'Solar Glitter', rarity: 'legendary', cond: 'Топ-3 сезона', unlocked: true },
+  { id: 'nick-default', cat: 'nick', title: 'Чистый лёд', rarity: 'common', cond: 'Доступен всем', unlocked: true },
+  { id: 'nick-ice', cat: 'nick', title: 'Ледяной перелив', rarity: 'rare', cond: 'Первый MVP', unlocked: true },
+  { id: 'nick-emerald', cat: 'nick', title: 'Изумрудный', rarity: 'rare', cond: 'Душа лобби', unlocked: false },
+  { id: 'nick-amethyst', cat: 'nick', title: 'Неоновый аметист', rarity: 'legendary', cond: '25 MVP', unlocked: true },
+  { id: 'nick-gold', cat: 'nick', title: 'Золото Олимпа', rarity: 'legendary', cond: 'Топ-1 сезона / турнир', unlocked: true },
+  { id: '⭐', cat: 'emoji', title: 'Звезда MVP', rarity: 'common', cond: 'Первый MVP', unlocked: true },
+  { id: '⚡', cat: 'emoji', title: 'Винстрик', rarity: 'rare', cond: '5 побед подряд', unlocked: false },
+  { id: '💎', cat: 'emoji', title: 'Душа лобби', rarity: 'rare', cond: 'Высокая репутация', unlocked: true },
+  { id: '👑', cat: 'emoji', title: 'Корона лидера', rarity: 'legendary', cond: 'Топ-1 сезона', unlocked: true },
+  { id: '🏆', cat: 'emoji', title: 'Чемпион кубка', rarity: 'legendary', cond: 'Победа в турнире', unlocked: true }
+];
+let userCosmetics = { items: DEMO_COSMETICS, equipped: { frame: 'katana', np: 'np-star', fx: null, nick: 'nick-gold', emoji: '👑' } };
+let activeTourFilter = 'all';
+let activeTourId = null;
+
+function renderAva(name, frameId, big = false) {
+  const letter = esc((name || 'И').slice(0, 1).toUpperCase());
+  const SET_FILES = { gusion: 'gusion-k', obsidia: 'obsidia', selena: 'selena-cyber', kagura: 'kagura-dark', floryn: 'floryn-witch', lancelot: 'lancelot-light', kitsune: 'kitsune' };
+  const fid = String(frameId || '').toLowerCase();
+  const setKey = Object.keys(SET_FILES).find(k => fid.includes(k));
+  const fImg = setKey ? `<img class="ava-frame set" src="/img/frames/${SET_FILES[setKey]}.webp" alt="" onerror="this.remove()">`
+    : (frameId && FRAME_IMGS[frameId] ? `<img class="ava-frame" src="${FRAME_IMGS[frameId]}" alt="">` : '');
+  return `<div class="ava-wrap ${big ? 'lg-ava' : ''}"><div class="ava-core">${letter}</div>${fImg}</div>`;
+}
+
+const DEMO_TOURNAMENTS = [
+  {
+    id: 1, title: 'Olymp 1v1 Duel Cup', mode: '1v1', maxSlots: 4, prize: '', status: 'active',
+    winnerName: null, entries: [{ uid: '101', name: 'Alex_MVP' }, { uid: '102', name: 'Viktor_PRO' }, { uid: '103', name: 'Sora' }, { uid: '104', name: 'Kael' }],
+    matches: [
+      { id: 1, round: 1, matchIndex: 0, p1Uid: '101', p1Name: 'Alex_MVP', p2Uid: '102', p2Name: 'Viktor_PRO', winnerUid: '101', winnerName: 'Alex_MVP', lobbyId: 10 },
+      { id: 2, round: 1, matchIndex: 1, p1Uid: '103', p1Name: 'Sora', p2Uid: '104', p2Name: 'Kael', winnerUid: null, winnerName: null, lobbyId: 11 },
+      { id: 3, round: 2, matchIndex: 0, p1Uid: '101', p1Name: 'Alex_MVP', p2Uid: null, p2Name: null, winnerUid: null, winnerName: null, lobbyId: null }
+    ]
+  },
+  {
+    id: 2, title: 'Olymp 5x5 Masters', mode: '5v5', maxSlots: 8, prize: '', status: 'open',
+    winnerName: null, entries: [{ uid: '101', name: 'Team Alpha' }, { uid: '102', name: 'Team Omega' }], matches: []
+  }
+];
+const DEMO_LOBBY = {
+  lobbyId: 1, title: 'OLYMP #1 · Кастомка', locked: false, roomCode: null,
+  count: 2, mvpRp: 25, canCreate: false, canClose: false, role: null, perms: [],
+  players: [
+    { uid: '101', name: 'Alex_MVP', team: 1, role: 'jungle', confirmed: true, favoriteHero: 'Fanny', seasonMvp: 7 },
+    { uid: '102', name: 'Viktor_PRO', team: 2, role: 'exp', confirmed: true, favoriteHero: 'Freya', seasonMvp: 3 }
+  ]
+};
+const DEMO_RATING = {
+  mvpRp: 25,
+  season: { number: 42, name: 'MLBB Season 42', left: 2 },
+  me: { rating: 175, mvp: 7, place: 1 },
+  leaderboard: [
+    { uid: '101', name: 'Alex_MVP', rating: 175, mvp: 7, ttl: 'Покоритель' },
+    { uid: '102', name: 'Viktor_PRO', rating: 110, mvp: 3, ttl: null }
+  ],
+  hall: []
+};
+
+async function syncBootData() {
+  try {
+    const [rat, lob, pol, lbs, prof] = await Promise.allSettled([
+      api('/api/rating'),
+      api('/api/lobby'),
+      api('/api/pool'),
+      api('/api/lobbies'),
+      api('/api/profile')
+    ]);
+    if (rat.status === 'fulfilled') currentRatingData = rat.value;
+    if (lob.status === 'fulfilled') currentLobbyState = lob.value;
+    if (pol.status === 'fulfilled') currentPoolList = pol.value.list || [];
+    if (lbs.status === 'fulfilled') currentLobbiesList = lbs.value.list || [];
+    if (prof.status === 'fulfilled') {
+      currentProfile = prof.value.profile;
+      const avaBtn = document.getElementById('avaBtn');
+      if (currentProfile?.nick) avaBtn.textContent = currentProfile.nick.slice(0, 1).toUpperCase();
+      if (currentProfile?.favoriteHero) {
+        const idx = H.findIndex(x => x.n.toLowerCase() === currentProfile.favoriteHero.toLowerCase());
+        if (idx >= 0 && idx !== currentHero) pick(idx, false);
+      }
+    }
+  } catch (e) {}
+  updateTopCounters();
+}
+
+function updateTopCounters() {
+  const lob = currentLobbyState || DEMO_LOBBY;
+  document.getElementById('lobbyCountTop').textContent = String(lob.count || 0).padStart(2, '0');
+  const rat = currentRatingData || DEMO_RATING;
+  const micro = document.querySelector('#sec01 .micro-top span:last-child');
+  if (micro && rat?.season) {
+    micro.innerHTML = `5X5 CUSTOM<br>SEASON ${rat.season.number}<br>${rat.me?.rating || 0} RP`;
+  }
+}
+
+syncBootData();
+
+// ── Modal Renderers ──
+async function openPanel(type, subTab) {
+  if (type === 'home') {
+    closePanelModal();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (type === 'heroes') {
+    closePanelModal();
+    document.getElementById('sec04').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  panelBackdrop.classList.add('open');
+  panelBackdrop.setAttribute('aria-hidden', 'false');
+
+  if (type === 'lobby') {
+    await renderLobbyModal(subTab || 'slots');
+  } else if (type === 'rating') {
+    await renderRatingModal(subTab || 'board');
+  } else if (type === 'tournaments') {
+    await renderTournamentsOrMeta(subTab || 'tournaments');
+  } else if (type === 'meta') {
+    await renderTournamentsOrMeta('meta');
+  } else if (type === 'ai') {
+    renderAiModal();
+  } else if (type === 'profile') {
+    await renderProfileModal(subTab || 'me');
+  }
+}
+
+async function renderLobbyModal(tab = 'slots') {
+  panelTitle.textContent = 'Лобби 5×5 и Рандом';
+  panelSub.textContent = 'Мульти-лобби, очередь на рандомайзер и подтверждение участия.';
+  panelBody.innerHTML = '<p style="color:var(--muted)">Загрузка лобби...</p>';
+
+  try {
+    const [lob, pol, lbs] = await Promise.all([api('/api/lobby'), api('/api/pool'), api('/api/lobbies')]);
+    currentLobbyState = lob;
+    currentPoolList = pol.list || [];
+    currentLobbiesList = lbs.list || [];
+  } catch (e) {}
+
+  const lob = currentLobbyState || DEMO_LOBBY;
+  const lbs = currentLobbiesList.length ? currentLobbiesList : [{ id: 1, title: lob.title || 'Кастомка #1', count: lob.count || 0 }];
+  const inPool = currentProfile && currentPoolList.some(p => p.uid === String(currentProfile.uid));
+  const meInLobby = lob.me;
+  const isStaff = !!lob.role;
+  const perms = lob.perms || [];
+
+  const is1v1 = lob.mode === '1v1';
+  const maxP = is1v1 ? 2 : 10;
+  const lobbySwitcher = `
+    <div class="field-row" style="align-items:center">
+      <select class="sel" id="lobbySelect">
+        ${lbs.map(l => `<option value="${l.id}" ${l.id === currentLobbyId ? 'selected' : ''}>#${l.id} · ${esc(l.title)} [${l.mode || '5v5'}] (${l.count}/${l.mode === '1v1' ? 2 : 10})${l.locked ? ' 🔒' : ''}</option>`).join('')}
+      </select>
+      ${lob.canCreate ? '<input class="inp" id="newLobbyTitle" placeholder="Название лобби" style="max-width:130px"><select class="sel" id="newLobbyMode" style="max-width:90px"><option value="5v5">5×5</option><option value="1v1">1×1</option></select><button class="btn-ghost-sm" id="createLobbyBtn">+ Лобби</button>' : ''}
+      ${lob.canClose ? '<button class="btn-ghost-sm btn-danger-sm" id="closeLobbyBtn">Закрыть</button>' : ''}
+    </div>
+  `;
+
+  const tabsHtml = `
+    <div class="modal-tabs">
+      <button class="m-tab ${tab === 'slots' ? 'on' : ''}" data-ltab="slots">Состав (${lob.count}/10)</button>
+      <button class="m-tab ${tab === 'pool' ? 'on' : ''}" data-ltab="pool">Очередь (${currentPoolList.length})</button>
+      ${isStaff ? `<button class="m-tab ${tab === 'admin' ? 'on' : ''}" data-ltab="admin">Управление</button>` : ''}
+    </div>
+  `;
+
+  let bodyHtml = '';
+  if (tab === 'slots') {
+    const renderPlayerSlot = (p, label) => `
+      <div class="slot-row ${p?.np || ''}">
+        <span class="slot-role">${label}</span>
+        ${p ? renderAva(p.name, p.frame, false) : ''}
+        <span style="flex:1;font-weight:${p ? '800' : '400'};color:${p ? '#FFF' : 'var(--muted)'}">
+          ${p ? `<span class="${p.nickStyle || 'nick-default'}">${esc(p.name)}</span> ${p.emoji || ''} ${p.confirmed ? '✓' : '⏳'}` : 'Свободно'}
+        </span>
+        ${p?.isTopMvp ? '<span class="tag">MVP</span>' : ''}
+      </div>`;
+
+    const teamHtml = teamNum => ROLES_ORDER.map(r => {
+      const p = (lob.players || []).find(x => x.team === teamNum && x.role === r);
+      return renderPlayerSlot(p, ROLE_LABELS[r]);
+    }).join('');
+
+    const duelHtml = () => {
+      const p1 = (lob.players || []).find(x => x.team === 1);
+      const p2 = (lob.players || []).find(x => x.team === 2);
+      return `<div class="duel-box">
+        <div class="team-box">${renderPlayerSlot(p1, 'БОЕЦ 1')}</div>
+        <div class="duel-vs">VS</div>
+        <div class="team-box">${renderPlayerSlot(p2, 'БОЕЦ 2')}</div>
+      </div>`;
+    };
+
+    bodyHtml = `
+      ${!serverOnline ? '<div class="mode-pill">Демо-режим · Лобби #' + lob.lobbyId + ' (' + (lob.mode || '5v5') + ')</div>' : '<div class="mode-pill">Лобби #' + lob.lobbyId + ' · Режим ' + (lob.mode || '5v5') + '</div>'}
+      ${lob.roomCode ? `<div class="mini-card lg-glass" style="margin-bottom:12px"><h3>ID / Код комнаты: <span style="color:var(--ice)">${esc(lob.roomCode)}</span></h3></div>` : ''}
+      ${lob.startsAt ? `<div class="mode-pill">Старт: ${new Date(lob.startsAt).toLocaleString('ru-RU')}</div>` : ''}
+      ${is1v1 ? duelHtml() : `<div class="teams-grid"><div class="team-box"><div class="team-head"><span>Команда 1 (Синие)</span></div>${teamHtml(1)}</div><div class="team-box"><div class="team-head"><span>Команда 2 (Красные)</span></div>${teamHtml(2)}</div></div>`}
+      <div class="field-row">
+        ${meInLobby && !meInLobby.confirmed ? '<button class="action-sm" id="confirmMeBtn" style="margin-top:0">Я на месте ✓</button>' : ''}
+        ${meInLobby ? '<button class="btn-ghost-sm btn-danger-sm" id="releaseMeBtn">Выйти из состава</button>' : ''}
+        ${!meInLobby ? '<button class="action-sm" id="goPoolTabBtn" style="margin-top:0">Записаться в очередь →</button>' : ''}
+      </div>
+    `;
+  } else if (tab === 'pool') {
+    bodyHtml = `
+      <div class="mini-card lg-glass" style="margin-bottom:14px">
+        <h3>Выбери минимум 2 роли для рандомайзера</h3>
+        <div class="role-chips" id="poolRoleChips">
+          ${ROLES_ORDER.map(r => `<button class="role-chip ${selectedPoolRoles.has(r) ? 'on' : ''}" data-role="${r}">${ROLE_LABELS[r]}</button>`).join('')}
+        </div>
+        <div class="field-row" style="margin-top:10px;margin-bottom:0">
+          <button class="action-sm" id="joinPoolBtn" style="margin-top:0">${inPool ? 'Обновить роли' : 'Встать в очередь'}</button>
+          ${inPool ? '<button class="btn-ghost-sm btn-danger-sm" id="leavePoolBtn">Выйти из очереди</button>' : ''}
+        </div>
+      </div>
+      <div class="lb-list">
+        ${currentPoolList.length ? currentPoolList.map((p, idx) => `
+          <div class="lb-row">
+            <span style="color:var(--violet);font-weight:800">#${idx + 1}</span>
+            <strong>${esc(p.name)}</strong>
+            <span style="font-size:11.5px;color:var(--muted)">${(p.roles || []).map(x => ROLE_LABELS[x] || x).join(', ')}</span>
+            <span style="font-weight:700">${p.rating || 0} RP</span>
+          </div>
+        `).join('') : '<p style="color:var(--muted);font-size:13px">Очередь пока пуста.</p>'}
+      </div>
+    `;
+  } else if (tab === 'admin' && isStaff) {
+    bodyHtml = `
+      <div class="grid-cards">
+        ${perms.includes('lock') ? `
+          <div class="mini-card lg-glass">
+            <h3>Рандом и набор</h3>
+            <p>Распределить очередь по ролям и балансу RP.</p>
+            <div class="field-row" style="margin-top:10px">
+              <button class="action-sm" id="admRandomBtn" style="margin-top:0">Зарандомить</button>
+              <button class="btn-ghost-sm" id="admLockBtn">${lob.locked ? 'Открыть набор' : 'Закрыть набор'}</button>
+            </div>
+          </div>` : ''}
+        ${perms.includes('room') ? `
+          <div class="mini-card lg-glass">
+            <h3>Код комнаты</h3>
+            <div class="field-row" style="margin-top:8px">
+              <input class="inp" id="admRoomInp" placeholder="Код комнаты" value="${esc(lob.roomCode || '')}">
+              <button class="action-sm" id="admRoomBtn" style="margin-top:0">Сохранить</button>
+            </div>
+          </div>` : ''}
+        ${perms.includes('broadcast') ? `
+          <div class="mini-card lg-glass">
+            <h3>Рассылка игрокам</h3>
+            <div class="field-row" style="margin-top:8px">
+              <input class="inp" id="admBcInp" placeholder="Сообщение в Telegram">
+              <button class="action-sm" id="admBcBtn" style="margin-top:0">Отправить</button>
+              <button class="btn-ghost-sm" id="admRemindBtn">Напомнить</button>
+              <button class="action-sm" id="admStartBtn" style="margin-top:0">🚀 Старт + ЛС</button>
+            </div>
+          </div>` : ''}
+        ${perms.includes('reset') ? `
+          <div class="mini-card lg-glass">
+            <h3>Завершить матч</h3>
+            <div class="field-row" style="margin-top:8px">
+              <select class="sel" id="admWinSel">
+                <option value="">Без победителя</option>
+                <option value="1">Победа: Команда 1</option>
+                <option value="2">Победа: Команда 2</option>
+              </select>
+              <select class="sel" id="admMvpSel">
+                <option value="">Без MVP</option>
+                ${(lob.players || []).map(p => `<option value="${p.uid}">${esc(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field-row" style="margin-bottom:0">
+              <button class="action-sm" id="admFinishBtn" style="margin-top:0">Завершить матч</button>
+              <button class="btn-ghost-sm btn-danger-sm" id="admResetBtn">Сброс лобби</button>
+            </div>
+          </div>` : ''}
+      </div>
+    `;
+  }
+
+  panelBody.innerHTML = lobbySwitcher + tabsHtml + bodyHtml;
+  updateTopCounters();
+
+  panelBody.querySelectorAll('[data-ltab]').forEach(b => b.onclick = () => renderLobbyModal(b.dataset.ltab));
+  const lobSel = document.getElementById('lobbySelect');
+  if (lobSel) lobSel.onchange = () => { currentLobbyId = Number(lobSel.value); renderLobbyModal(tab); };
+
+  const cBtn = document.getElementById('createLobbyBtn');
+  if (cBtn) cBtn.onclick = async () => {
+    const title = (document.getElementById('newLobbyTitle')?.value || '').trim() || 'Кастомка';
+    const mode = document.getElementById('newLobbyMode')?.value || '5v5'; try { const r = await api('/api/lobby/create', { method: 'POST', body: { title, mode } }); currentLobbyId = r.id; showToast('Лобби #' + r.id + ' создано'); renderLobbyModal('slots'); }
+    catch (e) { showToast(e.message); }
+  };
+  const clBtn = document.getElementById('closeLobbyBtn');
+  if (clBtn) clBtn.onclick = async () => {
+    try { await api('/api/lobby/close', { method: 'POST' }); currentLobbyId = 1; showToast('Лобби закрыто'); renderLobbyModal('slots'); }
+    catch (e) { showToast(e.message); }
+  };
+  const goPool = document.getElementById('goPoolTabBtn');
+  if (goPool) goPool.onclick = () => renderLobbyModal('pool');
+  const cfBtn = document.getElementById('confirmMeBtn');
+  if (cfBtn) cfBtn.onclick = async () => { try { await api('/api/confirm', { method: 'POST' }); showToast('Участие подтверждено'); renderLobbyModal('slots'); } catch (e) { showToast(e.message); } };
+  const rlBtn = document.getElementById('releaseMeBtn');
+  if (rlBtn) rlBtn.onclick = async () => { try { await api('/api/release', { method: 'POST' }); showToast('Вышел из состава'); renderLobbyModal('slots'); } catch (e) { showToast(e.message); } };
+
+  panelBody.querySelectorAll('#poolRoleChips .role-chip').forEach(ch => {
+    ch.onclick = () => {
+      const r = ch.dataset.role;
+      if (selectedPoolRoles.has(r)) selectedPoolRoles.delete(r); else selectedPoolRoles.add(r);
+      ch.classList.toggle('on', selectedPoolRoles.has(r));
+    };
+  });
+  const jpBtn = document.getElementById('joinPoolBtn');
+  if (jpBtn) jpBtn.onclick = async () => {
+    if (selectedPoolRoles.size < 2) return showToast('Выбери минимум 2 роли');
+    try { await api('/api/pool/join', { method: 'POST', body: { roles: [...selectedPoolRoles] } }); showToast('Ты в очереди!'); renderLobbyModal('pool'); }
+    catch (e) { showToast(e.message); }
+  };
+  const lpBtn = document.getElementById('leavePoolBtn');
+  if (lpBtn) lpBtn.onclick = async () => {
+    try { await api('/api/pool/leave', { method: 'POST' }); showToast('Вышел из очереди'); renderLobbyModal('pool'); }
+    catch (e) { showToast(e.message); }
+  };
+
+  // Staff actions
+  const rndBtn = document.getElementById('admRandomBtn');
+  if (rndBtn) rndBtn.onclick = async () => { try { await api('/api/admin/randomize', { method: 'POST' }); showToast('Составы собраны!'); renderLobbyModal('slots'); } catch (e) { showToast(e.message); } };
+  const lckBtn = document.getElementById('admLockBtn');
+  if (lckBtn) lckBtn.onclick = async () => { try { await api('/api/admin/lock', { method: 'POST', body: { locked: !lob.locked } }); showToast(lob.locked ? 'Набор открыт' : 'Набор закрыт'); renderLobbyModal('admin'); } catch (e) { showToast(e.message); } };
+  const rmBtn = document.getElementById('admRoomBtn');
+  if (rmBtn) rmBtn.onclick = async () => { try { await api('/api/admin/room', { method: 'POST', body: { code: document.getElementById('admRoomInp').value } }); showToast('Код сохранён'); } catch (e) { showToast(e.message); } };
+  const bcBtn = document.getElementById('admBcBtn');
+  if (bcBtn) bcBtn.onclick = async () => { try { const r = await api('/api/admin/broadcast', { method: 'POST', body: { text: document.getElementById('admBcInp').value } }); showToast('Отправлено: ' + (r.sent || 0)); } catch (e) { showToast(e.message); } };
+  const stBtn = document.getElementById('admStartBtn');
+  if (stBtn) stBtn.onclick = async () => { try { const r = await api('/api/admin/start', { method: 'POST' }); showToast('Уведомление о старте отправлено: ' + (r.sent || 0)); } catch (e) { showToast(e.message); } };
+  const remBtn = document.getElementById('admRemindBtn');
+  if (remBtn) remBtn.onclick = async () => { try { const r = await api('/api/admin/remind', { method: 'POST' }); showToast('Напоминание отправлено: ' + (r.sent || 0)); } catch (e) { showToast(e.message); } };
+  const finBtn = document.getElementById('admFinishBtn');
+  if (finBtn) finBtn.onclick = async () => {
+    try {
+      await api('/api/admin/finish', { method: 'POST', body: { winner: document.getElementById('admWinSel').value || null, mvpUid: document.getElementById('admMvpSel').value || null } });
+      showToast('Матч завершён'); renderLobbyModal('slots');
+    } catch (e) { showToast(e.message); }
+  };
+  const rstBtn = document.getElementById('admResetBtn');
+  if (rstBtn) rstBtn.onclick = async () => { try { await api('/api/admin/reset', { method: 'POST' }); showToast('Лобби очищено'); renderLobbyModal('slots'); } catch (e) { showToast(e.message); } };
+}
+
+async function renderRatingModal(tab = 'board') {
+  panelTitle.textContent = 'Рейтинг · Сезон';
+  panelSub.textContent = 'Таблица лидеров, Зал славы, достижения и оценка игроков после матча.';
+  panelBody.innerHTML = '<p style="color:var(--muted)">Загрузка рейтинга...</p>';
+
+  let pendingRep = null;
+  try {
+    const [rat, rep] = await Promise.allSettled([api('/api/rating'), api('/api/rep/pending')]);
+    if (rat.status === 'fulfilled') currentRatingData = rat.value;
+    if (rep.status === 'fulfilled') pendingRep = rep.value.match;
+  } catch (e) {}
+
+  const d = currentRatingData || DEMO_RATING;
+  panelTitle.textContent = `Рейтинг · Сезон ${d.season?.number || 42}`;
+  panelSub.textContent = `Осталось ${d.season?.left ?? 0} дн. · За MVP +${d.mvpRp || 25} RP · Твоё место: ${d.me?.place ? '#' + d.me.place : '—'} (${d.me?.rating || 0} RP)`;
+
+  const tabsHtml = `
+    <div class="modal-tabs">
+      <button class="m-tab ${tab === 'board' ? 'on' : ''}" data-rtab="board">Лидерборд</button>
+      <button class="m-tab ${tab === 'hall' ? 'on' : ''}" data-rtab="hall">Зал славы</button>
+      <button class="m-tab ${tab === 'ach' ? 'on' : ''}" data-rtab="ach">Достижения</button>
+      ${pendingRep ? `<button class="m-tab ${tab === 'rep' ? 'on' : ''}" data-rtab="rep">Оценить матч</button>` : ''}
+    </div>
+  `;
+
+  let bodyHtml = '';
+  if (tab === 'board') {
+    bodyHtml = '<div class="lb-list">' + (d.leaderboard || []).map((r, i) => `
+      <div class="lb-row ${currentProfile && String(currentProfile.uid) === String(r.uid) ? 'me' : ''}">
+        <span style="font-weight:800;color:var(--violet)">#${i + 1}</span>
+        <div><strong>${esc(r.name)}</strong>${r.ttl ? ` <span class="tag">${esc(r.ttl)}</span>` : ''}</div>
+        <span style="font-size:12px;color:var(--muted)">MVP ${r.mvp || 0}</span>
+        <span style="font-weight:800">${r.rating} RP</span>
+      </div>
+    `).join('') + '</div>';
+  } else if (tab === 'hall') {
+    bodyHtml = (d.hall || []).length ? '<div class="grid-cards">' + d.hall.map(s => `
+      <div class="mini-card lg-glass">
+        <h3>Сезон ${s.number}</h3>
+        ${(s.top || []).map((t, idx) => `<p>${idx + 1}. <strong>${esc(t.name)}</strong> — ${t.rating} RP</p>`).join('')}
+      </div>
+    `).join('') + '</div>' : '<p style="color:var(--muted)">Зал славы заполнится после завершения текущего сезона.</p>';
+  } else if (tab === 'ach') {
+    bodyHtml = await achievementsHtml(activeAchFilter);
+  } else if (tab === 'rep' && pendingRep) {
+    bodyHtml = '<div class="lb-list">' + pendingRep.players.map(p => `
+      <div class="lb-row">
+        <span class="slot-role">${ROLE_LABELS[p.role] || p.role}</span>
+        <strong>${esc(p.name)}</strong>
+        <button class="btn-ghost-sm rep-btn" data-uid="${p.uid}" data-val="1" style="${p.val === 1 ? 'border-color:#84E1BC;color:#84E1BC' : ''}">👍 +1</button>
+        <button class="btn-ghost-sm rep-btn" data-uid="${p.uid}" data-val="-1" style="${p.val === -1 ? 'border-color:#FCA5A5;color:#FCA5A5' : ''}">👎 −1</button>
+      </div>
+    `).join('') + '</div>';
+  }
+
+  panelBody.innerHTML = tabsHtml + bodyHtml;
+  panelBody.querySelectorAll('[data-rtab]').forEach(b => b.onclick = () => renderRatingModal(b.dataset.rtab));
+  panelBody.querySelectorAll('[data-aftab]').forEach(b => b.onclick = () => { activeAchFilter = b.dataset.aftab; renderRatingModal('ach'); });
+  panelBody.querySelectorAll('.rep-btn').forEach(b => {
+    b.onclick = async () => {
+      try {
+        await api('/api/rep', { method: 'POST', body: { matchId: pendingRep.id, uid: b.dataset.uid, val: Number(b.dataset.val) } });
+        showToast('Оценка сохранена');
+        renderRatingModal('rep');
+      } catch (e) { showToast(e.message); }
+    };
+  });
+}
+
+async function renderTournamentsOrMeta(tab = 'tournaments') {
+  panelTitle.textContent = tab === 'meta' ? 'Мета и тир-лист MLBB' : 'Турниры OLYMP · 1×1 и 5×5';
+  panelSub.textContent = tab === 'meta' ? 'Актуальный тир-лист героев (S–D) и винрейты.' : 'Турнирные лобби, сетка плей-офф, кубки и авто-уведомления в ЛС.';
+  const tabsHtml = `
+    <div class="modal-tabs">
+      <button class="m-tab ${tab === 'tournaments' ? 'on' : ''}" data-mtab="tournaments">Турниры и Сетка</button>
+      <button class="m-tab ${tab === 'meta' ? 'on' : ''}" data-mtab="meta">Мета героев</button>
+    </div>
+  `;
+  if (tab === 'tournaments') {
+    panelBody.innerHTML = tabsHtml + '<p style="color:var(--muted)">Загрузка турниров...</p>';
+    let tData = { tournaments: DEMO_TOURNAMENTS, canManage: false };
+    try { tData = await api('/api/tournaments'); } catch (e) {}
+    const tours = (tData.tournaments || []).filter(t => activeTourFilter === 'all' || t.mode === activeTourFilter);
+    if (!activeTourId && tours.length) activeTourId = tours[0].id;
+    const selT = tours.find(t => t.id === activeTourId) || tours[0] || null;
+    const meUid = currentProfile ? String(currentProfile.uid) : null;
+
+    const filterRow = `
+      <div class="field-row" style="align-items:center">
+        <button class="m-tab ${activeTourFilter==='all'?'on':''}" data-tf="all">Все</button>
+        <button class="m-tab ${activeTourFilter==='1v1'?'on':''}" data-tf="1v1">1×1 Дуэли</button>
+        <button class="m-tab ${activeTourFilter==='5v5'?'on':''}" data-tf="5v5">5×5 Команды</button>
+      </div>
+    `;
+
+    const createBox = tData.canManage ? `
+      <div class="mini-card lg-glass" style="margin-bottom:14px">
+        <h3>Создать турнир</h3>
+        <div class="field-row" style="margin-top:8px;margin-bottom:0">
+          <input class="inp" id="newTourTitle" placeholder="Название кубка">
+          <select class="sel" id="newTourMode" style="max-width:100px"><option value="1v1">1×1</option><option value="5v5">5×5</option></select>
+          <select class="sel" id="newTourSlots" style="max-width:100px"><option value="4">4 слота</option><option value="8" selected>8 слотов</option><option value="16">16 слотов</option></select>
+          <input class="inp" id="newTourPrize" placeholder="Приз (свой вариант)">
+          <button class="action-sm" id="createTourBtn" style="margin-top:0">Создать</button>
+        </div>
+      </div>` : '';
+
+    const listHtml = `<div class="grid-cards" style="margin-bottom:14px">` + tours.map(t => {
+      const joined = meUid && (t.entries || []).some(e => e.uid === meUid);
+      return `<div class="mini-card lg-glass" style="cursor:pointer;${selT?.id===t.id?'border:1px solid var(--ice)':''}" data-pick-tour="${t.id}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="tag">${t.mode.toUpperCase()} · ${(t.entries||[]).length}/${t.maxSlots}</span>
+          <span style="font-size:11.5px;color:var(--ice)">${t.status === 'open' ? 'Набор' : t.status === 'active' ? 'Идёт сетка' : 'Завершён'}</span>
+        </div>
+        <h3>🏆 ${esc(t.title)}</h3>
+        ${t.prize ? `<p>🎁 ${esc(t.prize)}</p>` : ''}
+        <div class="field-row" style="margin-top:10px;margin-bottom:0">
+          ${t.status === 'open' ? `<button class="action-sm ${joined ? 'joined' : ''}" data-tjoin="${t.id}" style="margin-top:0">${joined ? 'Участвую ✓' : 'Записаться'}</button>` : ''}
+          ${tData.canManage && t.status === 'open' ? `<button class="btn-ghost-sm" data-tgen="${t.id}">Запустить сетку</button>` : ''}
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
+
+    let bracketHtml = '';
+    if (selT) {
+      const rounds = [...new Set((selT.matches || []).map(m => m.round))].sort((a,b) => a - b);
+      const cupBanner = `
+        <div class="cup-hero">
+          <div class="cup-icon">🏆</div>
+          <div>
+            <div style="font:800 16px Unbounded,sans-serif;color:#FFF">${esc(selT.title)} (${selT.mode.toUpperCase()})</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:3px">${selT.prize ? 'Приз: ' + esc(selT.prize) : 'Приз не указан'}${selT.winnerName ? ' · Победитель: ' + esc(selT.winnerName) : ''}</div>
+            ${tData.canManage ? `<div class="field-row" style="margin-top:8px;margin-bottom:0"><input class="inp" id="editTourPrize" value="${esc(selT.prize || '')}" placeholder="Указать или изменить приз..." style="padding:6px 10px;font-size:12px"><button class="btn-ghost-sm" id="saveTourPrizeBtn" data-tid="${selT.id}">Сохранить приз</button></div>` : ''}
+          </div>
+        </div>`;
+
+      const cols = rounds.length ? `<div class="bracket-wrap">` + rounds.map(r => {
+        const ms = selT.matches.filter(m => m.round === r);
+        const rName = r === rounds[rounds.length - 1] && rounds.length > 1 ? 'Финал' : `Раунд ${r}`;
+        return `<div class="br-round"><div class="br-title">${rName}</div>` + ms.map(m => `
+          <div class="br-match">
+            <div class="br-player ${m.winnerUid && m.winnerUid === m.p1Uid ? 'win' : ''}">
+              <span>${esc(m.p1Name || 'Ожидание...')}</span>
+              ${tData.canManage && !m.winnerUid && m.p1Uid && m.p2Uid ? `<button class="btn-ghost-sm" style="padding:3px 7px;font-size:10px" data-adv="${m.id}" data-win="${m.p1Uid}">WIN</button>` : ''}
+            </div>
+            <div class="br-player ${m.winnerUid && m.winnerUid === m.p2Uid ? 'win' : ''}">
+              <span>${esc(m.p2Name || 'Ожидание...')}</span>
+              ${tData.canManage && !m.winnerUid && m.p1Uid && m.p2Uid ? `<button class="btn-ghost-sm" style="padding:3px 7px;font-size:10px" data-adv="${m.id}" data-win="${m.p2Uid}">WIN</button>` : ''}
+            </div>
+            ${m.lobbyId ? `<button class="btn-ghost-sm" style="margin-top:4px;font-size:10.5px" data-go-lob="${m.lobbyId}">Лобби #${m.lobbyId} →</button>` : ''}
+          </div>
+        `).join('') + `</div>`;
+      }).join('') + `</div>` : '<p style="color:var(--muted);font-size:13px">Сетка сформируется сразу после запуска турнира. Участников: ' + (selT.entries||[]).length + '</p>';
+
+      bracketHtml = cupBanner + cols;
+    }
+
+    panelBody.innerHTML = tabsHtml + filterRow + createBox + listHtml + bracketHtml;
+
+    panelBody.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { activeTourFilter = b.dataset.tf; renderTournamentsOrMeta('tournaments'); });
+    panelBody.querySelectorAll('[data-pick-tour]').forEach(c => c.onclick = e => { if (e.target.closest('button')) return; activeTourId = Number(c.dataset.pickTour); renderTournamentsOrMeta('tournaments'); });
+    panelBody.querySelectorAll('[data-go-lob]').forEach(b => b.onclick = () => { currentLobbyId = Number(b.dataset.goLob); openPanel('lobby'); });
+    panelBody.querySelectorAll('[data-tjoin]').forEach(b => b.onclick = async () => {
+      const tid = Number(b.dataset.tjoin);
+      const isJoined = b.classList.contains('joined');
+      try { await api(isJoined ? '/api/tournaments/leave' : '/api/tournaments/join', { method: 'POST', body: { tournamentId: tid } }); showToast(isJoined ? 'Заявка снята' : 'Ты в турнире!'); renderTournamentsOrMeta('tournaments'); }
+      catch (e) { showToast(e.message); }
+    });
+    panelBody.querySelectorAll('[data-tgen]').forEach(b => b.onclick = async () => {
+      try { await api('/api/tournaments/generate', { method: 'POST', body: { tournamentId: Number(b.dataset.tgen) } }); showToast('Сетка запущена, ЛС разосланы!'); renderTournamentsOrMeta('tournaments'); }
+      catch (e) { showToast(e.message); }
+    });
+    panelBody.querySelectorAll('[data-adv]').forEach(b => b.onclick = async () => {
+      try { await api('/api/tournaments/advance', { method: 'POST', body: { matchId: Number(b.dataset.adv), winnerUid: b.dataset.win } }); showToast('Победитель прошёл дальше!'); renderTournamentsOrMeta('tournaments'); }
+      catch (e) { showToast(e.message); }
+    });
+    const ctBtn = document.getElementById('createTourBtn');
+    if (ctBtn) ctBtn.onclick = async () => {
+      try {
+        await api('/api/tournaments/create', { method: 'POST', body: { title: document.getElementById('newTourTitle').value, mode: document.getElementById('newTourMode').value, maxSlots: Number(document.getElementById('newTourSlots').value), prize: document.getElementById('newTourPrize').value } });
+        showToast('Турнир создан!'); renderTournamentsOrMeta('tournaments');
+      } catch (e) { showToast(e.message); }
+    };
+  } else {
+    panelBody.innerHTML = tabsHtml + '<p style="color:var(--muted)">Загрузка живой меты...</p>';
+    try { currentMetaData = await api('/api/meta?rank=' + activeMetaRank); } catch (e) {}
+    const heroes = (currentMetaData?.heroes || H.map(x => ({ name: x.n, wr: parseFloat(x.wr), pick: 12.4, ban: 18.2, tier: 'S' }))).slice(0, 20);
+    panelBody.innerHTML = tabsHtml + `
+      <div class="field-row">
+        <select class="sel" id="metaRankSel">
+          ${[['mythic','Мифик'],['glory','Миф. Слава'],['honor','Миф. Честь'],['legend','Легенда'],['epic','Эпик'],['all','Все ранги']].map(([k,l]) => `<option value="${k}" ${activeMetaRank===k?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="lb-list">
+        ${heroes.map(h => `
+          <div class="lb-row">
+            <span class="tier-badge tier-${h.tier}">${h.tier}</span>
+            <strong>${esc(h.name)}</strong>
+            <span style="font-size:12px;color:var(--muted)">Пик ${h.pick ?? '—'}% · Бан ${h.ban ?? '—'}%</span>
+            <span style="font-weight:800;color:var(--ice)">${h.wr}% WR</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    const mSel = document.getElementById('metaRankSel');
+    if (mSel) mSel.onchange = () => { activeMetaRank = mSel.value; renderTournamentsOrMeta('meta'); };
+  }
+  panelBody.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => renderTournamentsOrMeta(b.dataset.mtab));
+}
+
+function renderAiModal() {
+  panelTitle.textContent = 'OLYMP AI';
+  panelSub.textContent = 'Советник по драфту, чат по MLBB и персональный коуч.';
+  const tabsHtml = `
+    <div class="modal-tabs">
+      <button class="m-tab ${activeAiMode === 'draft' ? 'on' : ''}" data-aitab="draft">Драфт</button>
+      <button class="m-tab ${activeAiMode === 'chat' ? 'on' : ''}" data-aitab="chat">Чат</button>
+      <button class="m-tab ${activeAiMode === 'coach' ? 'on' : ''}" data-aitab="coach">Коуч</button>
+    </div>
+  `;
+  let formHtml = '';
+  if (activeAiMode === 'draft') {
+    formHtml = `
+      <div class="field-row">
+        <select class="sel" id="aiRoleSel">${ROLES_ORDER.map(r => `<option value="${r}">Моя роль: ${ROLE_LABELS[r]}</option>`).join('')}</select>
+        <input class="inp" id="aiAllies" placeholder="Союзники (через запятую)">
+      </div>
+      <div class="field-row">
+        <input class="inp" id="aiEnemies" placeholder="Соперники (через запятую)">
+        <input class="inp" id="aiBans" placeholder="Баны (через запятую)">
+      </div>
+      <textarea class="txt" id="aiMsg" placeholder="Дополнительный вопрос по пику (необязательно)"></textarea>
+    `;
+  } else if (activeAiMode === 'chat') {
+    formHtml = `<textarea class="txt" id="aiMsg" placeholder="Спроси про мету, контрпики, сборки или правила OLYMP..."></textarea>`;
+  } else {
+    formHtml = `<textarea class="txt" id="aiMsg" placeholder="Что разобрать в твоей игре? (или оставь пустым для общего разбора)"></textarea>`;
+  }
+  panelBody.innerHTML = tabsHtml + formHtml + `
+    <div class="field-row" style="margin-top:12px">
+      <button class="action-sm" id="aiAskBtn" style="margin-top:0">Спросить AI →</button>
+    </div>
+    <div id="aiOut"></div>
+  `;
+  panelBody.querySelectorAll('[data-aitab]').forEach(b => b.onclick = () => { activeAiMode = b.dataset.aitab; renderAiModal(); });
+  document.getElementById('aiAskBtn').onclick = async () => {
+    const out = document.getElementById('aiOut');
+    const msg = document.getElementById('aiMsg').value.trim();
+    const body = { mode: activeAiMode, message: msg, rid: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), context: {} };
+    if (activeAiMode === 'draft') {
+      const split = id => document.getElementById(id).value.split(',').map(s => s.trim()).filter(Boolean);
+      body.context = { role: document.getElementById('aiRoleSel').value, allies: split('aiAllies'), enemies: split('aiEnemies'), bans: split('aiBans') };
+    } else if (activeAiMode === 'chat') {
+      if (!msg) return showToast('Напиши вопрос');
+      body.context = { history: aiChatHistory.slice(-6) };
+    }
+    out.innerHTML = '<div class="ai-ans">Думаю над ответом...</div>';
+    try {
+      const r = await api('/api/ai/ask', { method: 'POST', body });
+      if (activeAiMode === 'chat') { aiChatHistory.push({ role: 'user', content: msg }, { role: 'assistant', content: r.answer }); }
+      out.innerHTML = `<div class="ai-ans">${esc(r.answer)}<div class="mode-pill" style="margin-top:10px;margin-bottom:0">Осталось запросов сегодня: ${r.left}</div></div>`;
+    } catch (e) {
+      out.innerHTML = `<div class="ai-ans" style="color:#FCA5A5">Ошибка AI: ${esc(e.message)}</div>`;
+    }
+  };
+}
+
+// ── Achievements ──
+let activeAchFilter = 'all';
+function buildLocalAchievements(pr) {
+  const s = pr.season || {};
+  const games = Number(pr.customs?.games) || 0;
+  const wr = parseFloat(pr.customs?.wr) || 0;
+  const rating = Number(s.rating) || 0;
+  const mvp = Number(s.mvp) || 0;
+  const place = Number(s.place) || 0;
+  const repPlus = Number(pr.rep?.plus) || 0;
+  const cosUnl = (userCosmetics.items || []).filter(i => i.unlocked).length;
+  const mk = (id, icon, title, desc, cur, goal, rarity) => ({ id, icon, title, desc, progress: Math.min(cur, goal), goal, rarity, unlocked: cur >= goal });
+  return [
+    mk('first', '🎮', 'Первая кастомка', 'Сыграй свой первый закрытый матч в OLYMP.', games, 1, 'common'),
+    mk('games10', '⚔️', 'Свой в лобби', 'Сыграй 10 кастомных игр.', games, 10, 'common'),
+    mk('games50', '🛡️', 'Ветеран OLYMP', 'Сыграй 50 кастомных игр.', games, 50, 'epic'),
+    mk('wr55', '📈', 'Стабильный победитель', 'Держи винрейт от 55% минимум в 10 играх.', games >= 10 ? wr : 0, 55, 'epic'),
+    mk('mvp1', '⭐', 'Первый MVP', 'Получи MVP в закрытом матче.', mvp, 1, 'common'),
+    mk('mvp5', '🌟', 'Любимчик матчей', 'Получи MVP 5 раз за сезон.', mvp, 5, 'epic'),
+    mk('rp100', '🔷', 'Сотка RP', 'Набери 100 RP в сезоне.', rating, 100, 'common'),
+    mk('rp250', '💎', 'Элита сезона', 'Набери 250 RP в сезоне.', rating, 250, 'epic'),
+    mk('top3', '🏆', 'Пьедестал', 'Войди в топ-3 рейтинга сезона.', place && place <= 3 ? 1 : 0, 1, 'legend'),
+    mk('rep5', '🤝', 'Уважаемый игрок', 'Набери 5 плюсов репутации.', repPlus, 5, 'common'),
+    mk('mlbb', '✅', 'Аккаунт подтверждён', 'Привяжи и подтверди аккаунт MLBB.', pr.verified ? 1 : 0, 1, 'common'),
+    mk('collector', '🎨', 'Коллекционер', 'Открой 5 предметов кастомизации.', cosUnl, 5, 'epic')
+  ];
+}
+
+async function achievementsHtml(filter = 'all') {
+  try { const p = await api('/api/profile'); currentProfile = p.profile; } catch (e) {}
+  try { userCosmetics = await api('/api/cosmetics'); } catch (e) {}
+  const pr = currentProfile || { season: { rating: 175, mvp: 7, place: 1 }, customs: { games: 12, wr: 58 }, rep: { plus: 3, minus: 0 }, verified: false };
+
+  let list = null;
+  try {
+    const r = await api('/api/achievements');
+    if (Array.isArray(r.list) && r.list.length) {
+      list = r.list.map(a => ({
+        id: a.id, icon: a.icon || a.i || '🏅', title: a.title || a.t || '', desc: a.desc || a.cond || '',
+        progress: Number(a.progress ?? (a.unlocked ? 1 : 0)), goal: Number(a.goal || 1),
+        rarity: a.rarity || 'common', unlocked: !!a.unlocked
+      }));
+    }
+  } catch (e) {}
+  if (!list) list = buildLocalAchievements(pr);
+
+  const done = list.filter(a => a.unlocked).length;
+  const pct = list.length ? Math.round(done / list.length * 100) : 0;
+  const shown = list.filter(a => filter === 'done' ? a.unlocked : filter === 'todo' ? !a.unlocked : true)
+    .sort((a, b) => (b.unlocked - a.unlocked));
+  const RAR = { common: 'ОБЫЧНОЕ', epic: 'ЭПИЧЕСКОЕ', legend: 'ЛЕГЕНДАРНОЕ' };
+
+  return `
+    <div class="mini-card lg-glass ach-sum">
+      <div class="ach-sum-num">${done}<small> / ${list.length}</small></div>
+      <div class="ach-bar"><i style="width:${pct}%"></i></div>
+      <div class="ach-num">${pct}%</div>
+    </div>
+    <div class="modal-tabs">
+      <button class="m-tab ${filter === 'all' ? 'on' : ''}" data-aftab="all">Все</button>
+      <button class="m-tab ${filter === 'done' ? 'on' : ''}" data-aftab="done">Открытые</button>
+      <button class="m-tab ${filter === 'todo' ? 'on' : ''}" data-aftab="todo">Закрытые</button>
+    </div>
+    ${shown.length ? `<div class="ach-grid">${shown.map(a => {
+      const p = a.goal ? Math.round(a.progress / a.goal * 100) : 0;
+      return `<div class="ach-card rare-${esc(a.rarity)} ${a.unlocked ? 'done' : ''}">
+        <div class="ach-top"><span>${RAR[a.rarity] || 'ОБЫЧНОЕ'}</span><span>${a.unlocked ? '✓ ПОЛУЧЕНО' : '🔒'}</span></div>
+        <div class="ach-ico">${a.icon}</div>
+        <div class="ach-title">${esc(a.title)}</div>
+        <div class="ach-desc">${esc(a.desc)}</div>
+        <div class="ach-prog"><i style="width:${p}%"></i></div>
+        <div class="ach-num">${Math.floor(a.progress)} / ${a.goal}</div>
+      </div>`;
+    }).join('')}</div>` : '<p style="color:var(--muted)">Здесь пока пусто.</p>'}
+  `;
+}
+
+const ADMIN_PERM_LABELS = { create: 'Создавать лобби', delete: 'Удалять лобби', time: 'Время старта', reset: 'Сброс и завершение', room: 'Код комнаты', kick: 'Кик игроков', broadcast: 'Рассылка', lock: 'Набор и рандом', ban: 'Баны', log: 'Журнал', rep: 'Репутация', award: 'Награды' };
+const ADMIN_SETS = [['gusion-k', "Gusion — K'"], ['obsidia', 'Obsidia'], ['selena-cyber', 'Selena — Cyber Dragon'], ['kagura-dark', 'Kagura — Dark Shadow'], ['floryn-witch', 'Floryn — Harvest Witch'], ['lancelot-light', 'Lancelot — Champion Light'], ['kitsune', 'Kitsune Warrior']];
+function admFmt(v) { try { return new Date(v).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+
+async function initAdminPanel(root, perms) {
+  const has = p => perms.includes(p);
+  const award = has('award') || has('reset');
+  const sections = [
+    ['players', '👤 Игроки', award || has('ban')],
+    ['bans', '🚫 Баны', has('ban')],
+    ['top', '🏆 Топ сезона', award],
+    ['matches', '🎮 Матчи и MVP', award],
+    ['rep', '⭐ Репутация', has('rep')],
+    ['staff', '👥 Персонал', has('staff')],
+    ['log', '📜 Журнал', has('log')]
+  ].filter(s => s[2]);
+  if (!sections.length) { root.innerHTML = '<p style="color:var(--muted)">У тебя нет прав для админ-панели.</p>'; return; }
+  let sub = sections[0][0];
+  const call = async (path, body) => {
+    try { return await api(path, body ? { method: 'POST', body } : {}); }
+    catch (e) {
+      showToast(e.message === 'forbidden' ? 'Нет прав' : e.message === 'protected' ? 'Нельзя: ранг игрока выше или равен твоему' : e.message);
+      throw e;
+    }
+  };
+  const setOpts = ADMIN_SETS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+  const views = {
+    players: async body => {
+      body.innerHTML = `<div class="field-row"><input class="inp" id="admQ" placeholder="Ник или ID игрока"><button class="action-sm" id="admQBtn" style="margin-top:0">Найти</button></div><div id="admRes" class="lb-list"></div>`;
+      const out = body.querySelector('#admRes');
+      const run = async () => {
+        const q = body.querySelector('#admQ').value.trim();
+        let list = [];
+        if (/^[0-9]{5,18}$/.test(q)) list.push({ uid: q, name: 'ID ' + q });
+        if (q.length >= 2) { try { list = list.concat((await api('/api/players?q=' + encodeURIComponent(q))).players || []); } catch (e) {} }
+        out.innerHTML = list.map(p => `<div class="mini-card lg-glass" style="padding:10px">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><strong>${esc(p.name || 'Игрок')} ${p.verified ? '✓' : ''}</strong><span style="color:var(--muted)">ID ${esc(p.uid)}</span></div>
+          ${has('award') ? `<div class="field-row" style="margin-bottom:8px"><select class="inp" data-gsel="${esc(p.uid)}">${setOpts}</select><button class="btn-ghost-sm" data-grant="${esc(p.uid)}">🎁 Выдать рамку и плашку</button></div>` : ''}
+          ${award ? `<div class="field-row" style="margin-bottom:8px"><input class="inp" type="number" style="width:110px" placeholder="± RP" data-rpv="${esc(p.uid)}"><button class="btn-ghost-sm" data-rp="${esc(p.uid)}">Изменить RP</button></div>` : ''}
+          ${has('ban') ? `<button class="btn-ghost-sm" data-ban="${esc(p.uid)}">🚫 Забанить</button>` : ''}
+        </div>`).join('') || '<p style="color:var(--muted)">Никого не найдено. Можно ввести числовой ID.</p>';
+        out.querySelectorAll('[data-grant]').forEach(b => b.onclick = async () => {
+          const uid = b.dataset.grant, v = out.querySelector(`[data-gsel="${uid}"]`).value;
+          try { await call('/api/admin/cosmetics/grant', { uid, id: v }); await call('/api/admin/cosmetics/grant', { uid, id: 'np-' + v }); showToast('Рамка и плашка выданы'); } catch (e) {}
+        });
+        out.querySelectorAll('[data-rp]').forEach(b => b.onclick = async () => {
+          const uid = b.dataset.rp, delta = Number(out.querySelector(`[data-rpv="${uid}"]`).value);
+          if (!delta) return showToast('Укажи число RP, например 25 или -10');
+          try { const r = await call('/api/admin/rp', { uid, delta }); showToast('Теперь RP: ' + r.rating); } catch (e) {}
+        });
+        out.querySelectorAll('[data-ban]').forEach(b => b.onclick = async () => {
+          if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно забанить? Нажми ещё раз'; return; }
+          try { await call('/api/admin/ban', { uid: b.dataset.ban }); showToast('Игрок забанен'); b.remove(); } catch (e) {}
+        });
+      };
+      body.querySelector('#admQBtn').onclick = run;
+      body.querySelector('#admQ').onkeydown = e => { if (e.key === 'Enter') run(); };
+    },
+    bans: async body => {
+      const r = await call('/api/admin/bans');
+      body.innerHTML = `<div class="field-row"><input class="inp" id="banUid" placeholder="ID игрока"><button class="action-sm" id="banAdd" style="margin-top:0">Забанить</button></div>
+        <div class="lb-list">${(r.bans || []).map(b => `<div class="lb-row"><span>🚫</span><strong>${b.username ? '@' + esc(b.username) : 'ID ' + esc(b.uid)}</strong><span style="color:var(--muted)">${admFmt(b.at)}</span><button class="btn-ghost-sm" data-unban="${esc(b.uid)}">Разбанить</button></div>`).join('') || '<p style="color:var(--muted)">Банов нет.</p>'}</div>`;
+      body.querySelector('#banAdd').onclick = async () => {
+        const uid = body.querySelector('#banUid').value.trim();
+        if (!/^[0-9]{3,18}$/.test(uid)) return showToast('Нужен числовой ID');
+        try { await call('/api/admin/ban', { uid }); showToast('Забанен'); draw(); } catch (e) {}
+      };
+      body.querySelectorAll('[data-unban]').forEach(b => b.onclick = async () => { try { await call('/api/admin/unban', { uid: b.dataset.unban }); showToast('Разбанен'); draw(); } catch (e) {} });
+    },
+    top: async body => {
+      const r = await call('/api/admin/top');
+      body.innerHTML = `<p style="color:var(--muted);margin:0 0 10px">Сезон ${esc(r.season)}. Меняй рейтинг и MVP, затем жми «OK».</p>` + ((r.top || []).map((p, i) => `<div class="field-row" style="align-items:center;margin-bottom:6px"><span style="flex:1;min-width:120px"><strong>${i + 1}. ${esc(p.name)}</strong></span><input class="inp" type="number" style="width:84px" value="${p.rating}" data-r="${esc(p.uid)}" title="RP"><input class="inp" type="number" style="width:70px" value="${p.mvp}" data-m="${esc(p.uid)}" title="MVP"><button class="btn-ghost-sm" data-save="${esc(p.uid)}">OK</button></div>`).join('') || '<p style="color:var(--muted)">Рейтинг пока пуст.</p>');
+      body.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
+        const uid = b.dataset.save;
+        try { await call('/api/admin/top/set', { uid, rating: Number(body.querySelector(`[data-r="${uid}"]`).value), mvp: body.querySelector(`[data-m="${uid}"]`).value }); showToast('Сохранено'); } catch (e) {}
+      });
+    },
+    matches: async body => {
+      const r = await call('/api/admin/matches');
+      body.innerHTML = `<p style="color:var(--muted);margin:0 0 10px">Последние матчи. Смена MVP пересчитывает RP (${esc(r.mvpRp)} за MVP).</p>` + ((r.matches || []).map(m => `<div class="mini-card lg-glass" style="padding:10px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><strong>Матч #${m.id}</strong><span style="color:var(--muted)">${admFmt(m.at)} · победа: ${esc(m.winner ?? '—')}</span></div>
+        <div class="field-row" style="margin-bottom:0"><select class="inp" data-msel="${m.id}"><option value="">— без MVP —</option>${(m.players || []).map(p => `<option value="${esc(p.uid)}" ${String(p.uid) === String(m.mvp) ? 'selected' : ''}>${esc(p.name || p.uid)} (${esc(p.role || '')}, к${esc(p.team)})</option>`).join('')}</select><button class="btn-ghost-sm" data-msave="${m.id}">Сохранить MVP</button></div></div>`).join('') || '<p style="color:var(--muted)">Матчей пока нет.</p>');
+      body.querySelectorAll('[data-msave]').forEach(b => b.onclick = async () => {
+        const id = b.dataset.msave;
+        try { await call('/api/admin/match/mvp', { matchId: Number(id), mvpUid: body.querySelector(`[data-msel="${id}"]`).value || null }); showToast('MVP обновлён'); } catch (e) {}
+      });
+    },
+    rep: async body => {
+      const r = await call('/api/admin/rep');
+      body.innerHTML = `<p style="color:var(--muted);margin:0 0 10px">Игроки с жалобами за 60 дней.</p><div class="lb-list">${(r.list || []).map(p => `<div class="lb-row"><span>${p.banned ? '🚫' : '·'}</span><strong>${esc(p.name)}</strong><span style="color:var(--muted)">+${p.plus} / −${p.minus}</span>${has('ban') && !p.banned ? `<button class="btn-ghost-sm" data-ban="${esc(p.uid)}">Бан</button>` : '<span></span>'}</div>`).join('') || '<p style="color:var(--muted)">Жалоб нет.</p>'}</div>`;
+      body.querySelectorAll('[data-ban]').forEach(b => b.onclick = async () => { try { await call('/api/admin/ban', { uid: b.dataset.ban }); showToast('Забанен'); draw(); } catch (e) {} });
+    },
+    staff: async body => {
+      const r = await call('/api/admin/staff');
+      const presets = r.presets || {};
+      const permBoxes = (sel, cls) => Object.keys(ADMIN_PERM_LABELS).map(k => `<label style="display:inline-flex;gap:4px;align-items:center;font-size:12px;margin:2px 8px 2px 0"><input type="checkbox" class="${cls}" value="${k}" ${sel.includes(k) ? 'checked' : ''}>${ADMIN_PERM_LABELS[k]}</label>`).join('');
+      body.innerHTML = `<p style="color:var(--muted);margin:0 0 10px">Владельцы (из настроек сервера): ${(r.owners || []).map(esc).join(', ') || '—'}</p>
+        <div class="mini-card lg-glass" style="padding:10px;margin-bottom:12px"><strong>Добавить сотрудника</strong>
+          <div class="field-row" style="margin:8px 0"><input class="inp" id="stNewHandle" placeholder="@username или ID"><select class="inp" id="stNewRole"><option value="mod">Модератор</option><option value="admin">Админ</option></select></div>
+          <div id="stNewPerms">${permBoxes(presets.mod || [], 'stNewP')}</div>
+          <button class="action-sm" id="stAdd" style="margin-top:8px">Добавить</button></div>` +
+        (r.staff || []).map(s => `<div class="mini-card lg-glass" style="padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><strong>${s.handle ? '@' + esc(s.handle) : 'ID ' + esc(s.uid)}</strong>
+          <select class="inp" data-srole="${s.id}" style="width:auto"><option value="mod" ${s.role === 'mod' ? 'selected' : ''}>Модератор</option><option value="admin" ${s.role === 'admin' ? 'selected' : ''}>Админ</option></select></div>
+          <div data-sperms="${s.id}">${permBoxes(s.perms || [], 'stP' + s.id)}</div>
+          <div class="field-row" style="margin:8px 0 0"><button class="btn-ghost-sm" data-ssave="${s.id}">Сохранить</button><button class="btn-ghost-sm" data-sdel="${s.id}">Удалить</button></div></div>`).join('');
+      const picked = cls => [...body.querySelectorAll('.' + cls + ':checked')].map(x => x.value);
+      body.querySelector('#stNewRole').onchange = e => {
+        const set = presets[e.target.value] || [];
+        body.querySelectorAll('.stNewP').forEach(x => { x.checked = set.includes(x.value); });
+      };
+      body.querySelector('#stAdd').onclick = async () => {
+        const handle = body.querySelector('#stNewHandle').value.trim();
+        if (!handle) return showToast('Укажи @username или ID');
+        try { await call('/api/admin/staff/save', { handle, role: body.querySelector('#stNewRole').value, perms: picked('stNewP') }); showToast('Добавлено'); draw(); } catch (e) {}
+      };
+      body.querySelectorAll('[data-ssave]').forEach(b => b.onclick = async () => {
+        const id = Number(b.dataset.ssave);
+        try { await call('/api/admin/staff/save', { id, role: body.querySelector(`[data-srole="${id}"]`).value, perms: picked('stP' + id) }); showToast('Сохранено'); } catch (e) {}
+      });
+      body.querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => {
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно удалить?'; return; }
+        try { await call('/api/admin/staff/remove', { id: Number(b.dataset.sdel) }); showToast('Удалено'); draw(); } catch (e) {}
+      });
+    },
+    log: async body => {
+      const r = await call('/api/admin/log');
+      body.innerHTML = (r.log || []).map(l => `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12.5px"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${esc(l.actorName || l.actorId)} <span style="color:var(--muted)">${esc(l.role || '')}</span></strong><span style="color:var(--muted)">${admFmt(l.at)}</span></div><div>${esc(l.action)}${l.lobbyId ? ' · лобби #' + esc(l.lobbyId) : ''}${l.detail ? ' · ' + esc(typeof l.detail === 'string' ? l.detail : JSON.stringify(l.detail)) : ''}</div></div>`).join('') || '<p style="color:var(--muted)">Журнал пуст.</p>';
+    }
+  };
+  const draw = async () => {
+    root.innerHTML = `<div class="modal-tabs" style="margin-bottom:12px">${sections.map(s => `<button class="m-tab ${s[0] === sub ? 'on' : ''}" data-asub="${s[0]}">${s[1]}</button>`).join('')}</div><div id="admBody"><p style="color:var(--muted)">Загрузка…</p></div>`;
+    root.querySelectorAll('[data-asub]').forEach(b => b.onclick = () => { sub = b.dataset.asub; draw(); });
+    const body = root.querySelector('#admBody');
+    try { await views[sub](body); } catch (e) { body.innerHTML = `<p style="color:var(--muted)">Ошибка: ${esc(e.message)}</p>`; }
+  };
+  draw();
+}
+
+async function renderProfileModal(tab = 'me') {
+  panelTitle.textContent = 'Профиль игрока';
+  panelSub.textContent = 'Кастомизация профиля, привязка MLBB и статистика сезона.';
+  try { const p = await api('/api/profile'); currentProfile = p.profile; } catch (e) {}
+  const pr = currentProfile || { nick: 'Игрок', verified: false, season: { number: 42, rating: 175, mvp: 7, place: 1 }, favoriteHero: H[currentHero].n, badges: [], customs: { games: 0, wr: null }, rep: { plus: 0, minus: 0 } };
+  let adminPerms = [];
+  try { adminPerms = (currentLobbyState && currentLobbyState.perms) || (await api('/api/lobby').then(x => { currentLobbyState = x; return x.perms || []; })); } catch (e) {}
+  const tabsHtml = `
+    <div class="modal-tabs">
+      <button class="m-tab ${tab === 'me' ? 'on' : ''}" data-ptab="me">Профиль</button>
+      <button class="m-tab ${tab === 'cosmetics' ? 'on' : ''}" data-ptab="cosmetics">Кастомизация</button>
+      <button class="m-tab ${tab === 'mlbb' ? 'on' : ''}" data-ptab="mlbb">Привязка MLBB ${pr.verified ? '✓' : ''}</button>
+      <button class="m-tab ${tab === 'search' ? 'on' : ''}" data-ptab="search">Поиск игроков</button>
+      ${adminPerms.length ? `<button class="m-tab ${tab === 'admin' ? 'on' : ''}" data-ptab="admin">⚙ Админка</button>` : ''}
+    </div>
+  `;
+  let bodyHtml = '';
+  if (tab === 'me') {
+    bodyHtml = `
+      <div class="grid-cards">
+        <div class="mini-card lg-glass">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
+            ${renderAva(pr.nick, pr.cosmetics?.frame || userCosmetics.equipped.frame, true)}
+            <div>
+              <h3 class="${pr.cosmetics?.nick || userCosmetics.equipped.nick}" style="margin:0;font-size:18px">${esc(pr.nick || 'Игрок')} ${pr.cosmetics?.emoji || userCosmetics.equipped.emoji || ''}</h3>
+              ${pr.verified ? '<span class="tag" style="margin-top:4px">MLBB ✓</span>' : ''}
+            </div>
+          </div>
+          <p style="margin-top:6px">${pr.bio ? esc(pr.bio) : 'Статус не задан'}</p>
+          <div class="field-row" style="margin-top:12px">
+            <input class="inp" id="profBioInp" placeholder="Короткое био (до 60 симв.)" value="${esc(pr.bio || '')}">
+            <button class="action-sm" id="saveBioBtn" style="margin-top:0">OK</button>
+          </div>
+        </div>
+        <div class="mini-card lg-glass">
+          <h3>Сезон ${pr.season?.number || 42}</h3>
+          <p style="font-size:24px;font-weight:800;color:#FFF;margin-top:6px">${pr.season?.rating || 0} RP</p>
+          <p>Место: ${pr.season?.place ? '#' + pr.season.place : '—'} · MVP: ${pr.season?.mvp || 0} · Репутация: +${pr.rep?.plus || 0} / −${pr.rep?.minus || 0}</p>
+        </div>
+        <div class="mini-card lg-glass">
+          <h3>Любимый герой</h3>
+          <p style="font-size:22px;font-weight:800;color:var(--violet);margin-top:6px">${esc(pr.favoriteHero || H[currentHero].n)}</p>
+          <div class="field-row" style="margin-top:10px;margin-bottom:0">
+            <button class="btn-ghost-sm" id="setFavCurrBtn">Выбрать ${H[currentHero].n}</button>
+            <button class="btn-ghost-sm" id="shareCardBtn">Карточка в бот</button>
+          </div>
+        </div>
+      </div>
+      ${(pr.badges || []).length ? `<div class="role-chips" style="margin-top:14px">${pr.badges.map(b => `<span class="badge-pill">${b.i} ${esc(b.t)}</span>`).join('')}</div>` : ''}
+    `;
+  } else if (tab === 'mlbb') {
+    bodyHtml = `
+      <div class="mini-card lg-glass">
+        <h3>Привязка аккаунта MLBB</h3>
+        <p style="margin-bottom:12px">Введи ID и Zone из профиля MLBB, затем подтверди кодом из игровой почты.</p>
+        <div class="field-row">
+          <input class="inp" id="mlbbIdInp" placeholder="ID (напр. 12345678)" value="${esc(pr.mlbbId || '')}">
+          <input class="inp" id="mlbbZoneInp" placeholder="Zone (напр. 1234)" value="${esc(pr.mlbbZone || '')}">
+          <button class="action-sm" id="sendCodeBtn" style="margin-top:0">Код на почту</button>
+        </div>
+        <div class="field-row" style="margin-bottom:0">
+          <input class="inp" id="mlbbCodeInp" placeholder="Код из почты MLBB">
+          <button class="action-sm" id="verifyCodeBtn" style="margin-top:0">Подтвердить ✓</button>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'cosmetics') {
+    try { userCosmetics = await api('/api/cosmetics'); } catch (e) {}
+    const eq = userCosmetics.equipped || {};
+    bodyHtml = `
+      <div class="cos-grid">
+        ${(userCosmetics.items || []).map(it => {
+          const isOn = eq[it.cat] === it.id;
+          let prev = '';
+          if (it.cat === 'frame') prev = renderAva(pr.nick, it.id, false);
+          else if (it.cat === 'np') prev = `<div class="${it.id}" style="padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:700">${esc(pr.nick || 'Игрок')}</div>`;
+          else if (it.cat === 'nick') prev = `<span class="${it.id}" style="font-weight:800;font-size:13px">${esc(pr.nick || 'Игрок')}</span>`;
+          else prev = `<span style="font-size:28px">${it.id}</span>`;
+          return `<button class="cos-card ${isOn ? 'on' : ''} ${it.unlocked ? '' : 'locked'}" data-ccat="${it.cat}" data-cid="${it.id}" data-cunl="${it.unlocked ? '1' : '0'}">
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)">
+              <span>${it.rarity.toUpperCase()}</span>
+              <span>${it.unlocked ? (isOn ? '✓ Надето' : 'Открыто') : '🔒'}</span>
+            </div>
+            <div class="cos-prev">${prev}</div>
+            <div style="font-weight:800;font-size:13px;color:#FFF">${esc(it.title)}</div>
+            <div style="font-size:11px;color:var(--muted)">${esc(it.cond)}</div>
+          </button>`;
+        }).join('')}
+      </div>
+    `;
+  } else if (tab === 'admin') {
+    bodyHtml = '<div id="adminRoot"></div>';
+  } else if (tab === 'search') {
+    bodyHtml = `
+      <div class="field-row">
+        <input class="inp" id="findPlayerInp" placeholder="Ник или @username (от 2 букв)">
+        <button class="action-sm" id="findPlayerBtn" style="margin-top:0">Найти</button>
+      </div>
+      <div id="findPlayerOut" class="lb-list"></div>
+    `;
+  }
+
+  panelBody.innerHTML = tabsHtml + bodyHtml;
+  panelBody.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => renderProfileModal(b.dataset.ptab));
+  if (tab === 'admin') initAdminPanel(document.getElementById('adminRoot'), adminPerms);
+
+  const sbBtn = document.getElementById('saveBioBtn');
+  if (sbBtn) sbBtn.onclick = async () => {
+    try {
+      await api('/api/profile', { method: 'POST', body: { mlbbId: pr.mlbbId || '10000', mlbbZone: pr.mlbbZone || '1000', bio: document.getElementById('profBioInp').value } });
+      showToast('Био обновлено'); renderProfileModal('me');
+    } catch (e) { showToast(e.message); }
+  };
+  const fvBtn = document.getElementById('setFavCurrBtn');
+  if (fvBtn) fvBtn.onclick = async () => {
+    try { await api('/api/profile/favorite', { method: 'POST', body: { hero: H[currentHero].n } }); showToast('Любимый герой сохранён'); renderProfileModal('me'); }
+    catch (e) { showToast(e.message); }
+  };
+  const scBtn = document.getElementById('shareCardBtn');
+  if (scBtn) scBtn.onclick = async () => {
+    const cv = document.createElement('canvas'); cv.width = 800; cv.height = 420;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#08131F'; ctx.fillRect(0, 0, 800, 420);
+    ctx.strokeStyle = '#9FC0E3'; ctx.lineWidth = 4; ctx.strokeRect(18, 18, 764, 384);
+    ctx.fillStyle = '#E8EFF3'; ctx.font = 'bold 42px sans-serif'; ctx.fillText('OLYMP CUSTOM · SEASON ' + (pr.season?.number || 42), 48, 92);
+    ctx.fillStyle = '#9FC0E3'; ctx.font = 'bold 54px sans-serif'; ctx.fillText(pr.nick || 'Игрок', 48, 190);
+    ctx.fillStyle = '#E8EFF3'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(`${pr.season?.rating || 0} RP · ${pr.season?.mvp || 0} MVP · ${pr.favoriteHero || H[currentHero].n}`, 48, 280);
+    cv.toBlob(async blob => {
+      try { await api('/api/card', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob }); showToast('Карточка отправлена в бота!'); }
+      catch (e) { showToast(e.message); }
+    }, 'image/png');
+  };
+  const sendC = document.getElementById('sendCodeBtn');
+  if (sendC) sendC.onclick = async () => {
+    try { await api('/api/mlbb/send-code', { method: 'POST', body: { mlbbId: document.getElementById('mlbbIdInp').value, mlbbZone: document.getElementById('mlbbZoneInp').value } }); showToast('Код отправлен в игровую почту MLBB'); }
+    catch (e) { showToast(e.message); }
+  };
+  const verC = document.getElementById('verifyCodeBtn');
+  if (verC) verC.onclick = async () => {
+    try { await api('/api/mlbb/verify', { method: 'POST', body: { mlbbId: document.getElementById('mlbbIdInp').value, mlbbZone: document.getElementById('mlbbZoneInp').value, code: document.getElementById('mlbbCodeInp').value } }); showToast('Аккаунт MLBB подтверждён!'); renderProfileModal('me'); }
+    catch (e) { showToast(e.message); }
+  };
+  panelBody.querySelectorAll('[data-ccat]').forEach(btn => {
+    btn.onclick = async () => {
+      if (btn.dataset.cunl !== '1') return showToast('Закрыто: выполни условие достижения');
+      const cat = btn.dataset.ccat, id = btn.dataset.cid;
+      if (serverOnline) {
+        try { userCosmetics = await api('/api/cosmetics/equip', { method: 'POST', body: { cat, id } }); showToast('Применено!'); renderProfileModal('cosmetics'); }
+        catch (e) { showToast(e.message); }
+      } else {
+        userCosmetics.equipped[cat] = id;
+        showToast('Применено (демо)');
+        renderProfileModal('cosmetics');
+      }
+    };
+  });
+  const fpBtn = document.getElementById('findPlayerBtn');
+  if (fpBtn) fpBtn.onclick = async () => {
+    const q = document.getElementById('findPlayerInp').value.trim();
+    const out = document.getElementById('findPlayerOut');
+    try {
+      const r = await api('/api/players?q=' + encodeURIComponent(q));
+      const canAward = ((currentLobbyState && currentLobbyState.perms) || []).includes('award');
+      const GRANT_SETS = [['gusion-k', "Gusion — K'"], ['obsidia', 'Obsidia'], ['selena-cyber', 'Selena — Cyber Dragon'], ['kagura-dark', 'Kagura — Dark Shadow'], ['floryn-witch', 'Floryn — Harvest Witch'], ['lancelot-light', 'Lancelot — Champion Light'], ['kitsune', 'Kitsune Warrior']];
+      out.innerHTML = (r.players || []).map(p => `<div class="lb-row"><span>${p.verified ? '✓' : '·'}</span><strong>${esc(p.name)}</strong><span></span><span style="color:var(--muted)">ID ${p.uid}</span></div>`
+        + (canAward ? `<div class="field-row" style="margin:4px 0 12px"><select class="inp" data-gsel="${p.uid}">${GRANT_SETS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select><button class="action-sm" data-grant="${p.uid}" style="margin-top:0">🎁 Выдать</button></div>` : '')).join('') || '<p style="color:var(--muted)">Никого не найдено.</p>';
+      out.querySelectorAll('[data-grant]').forEach(b => b.onclick = async () => {
+        const uid = b.dataset.grant, v = out.querySelector(`[data-gsel="${uid}"]`).value;
+        try {
+          await api('/api/admin/cosmetics/grant', { method: 'POST', body: { uid, id: v } });
+          await api('/api/admin/cosmetics/grant', { method: 'POST', body: { uid, id: 'np-' + v } });
+          showToast('Рамка и плашка выданы');
+        } catch (e) { showToast(e.message); }
+      });
+    } catch (e) { showToast(e.message); }
+  };
+}
+
+function closePanelModal() {
+  panelBackdrop.classList.remove('open');
+  panelBackdrop.setAttribute('aria-hidden', 'true');
+  const homeBtn = nav.querySelector('[data-tab="home"]');
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === homeBtn));
+  moveNavIndicator(homeBtn);
+}
+
+nav.querySelectorAll('button').forEach(btn => {
+  btn.onclick = () => {
+    nav.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    moveNavIndicator(btn);
+    openPanel(btn.getAttribute('data-tab'));
+  };
+});
+
+document.getElementById('enterLobbyBtn').onclick = () => openPanel('lobby');
+document.getElementById('openLobbyBtn2').onclick = () => openPanel('lobby');
+document.getElementById('openRatingBtn').onclick = () => openPanel('rating');
+document.getElementById('openTourBtn').onclick = () => openPanel('tournaments');
+document.getElementById('openMetaBtn').onclick = () => openPanel('meta');
+document.getElementById('introBtn').onclick = () => { if (window.replayOlympIntro) window.replayOlympIntro(); };
+document.getElementById('avaBtn').onclick = () => openPanel('profile');
+document.getElementById('closePanel').onclick = closePanelModal;
+panelBackdrop.addEventListener('click', e => {
+  if (e.target === panelBackdrop) closePanelModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && panelBackdrop.classList.contains('open')) closePanelModal();
+});
+</script>
+</body>
+</html>
